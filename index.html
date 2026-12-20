@@ -178,6 +178,7 @@ footer p{margin:4px 0}
 .vid{position:relative;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:#000}.vid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .sign{text-align:right;margin:12px 20px 0;font-weight:700;color:var(--m)}.sign small{font-weight:400;color:var(--mu)}
 .feC{display:flex!important;flex-direction:column;align-items:center;justify-content:flex-start;gap:0;white-space:normal;cursor:pointer;text-align:center;font:inherit;color:inherit;width:100%}.feC b{font-size:18px;color:var(--m);display:block}.feC .fd{margin-top:8px;font-weight:700;color:#7a3e00;background:#fff3d0;border-radius:10px;padding:6px 8px;font-size:15px}.feC .fn{margin-top:8px;font-size:13px;color:var(--mu)}.feC .go{display:inline-block;margin-top:10px;color:var(--s);font-weight:700;font-size:14px}.fePics img{width:100%;border-radius:12px;margin:0 0 14px;box-shadow:0 2px 10px rgba(0,0,0,.15);cursor:zoom-in;display:block}.feDate{background:#fff3d0;border-left:4px solid var(--s);border-radius:10px;padding:10px 14px;font-weight:700;margin:0 0 16px}#lb{z-index:40!important}.fpick{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:8px;margin-top:8px}.fpick label{position:relative;display:block;border:3px solid transparent;border-radius:10px;overflow:hidden;cursor:pointer;margin:0}.fpick label.on{border-color:var(--s)}.fpick img{width:100%;height:90px;object-fit:cover;display:block}.fpick input{position:absolute;top:4px;left:4px;width:20px;height:20px;margin:0}
+.showpw{display:flex!important;align-items:center;gap:8px;margin-top:8px;font-weight:600;cursor:pointer}.showpw input{width:20px!important;height:20px;margin:0}
 .svTabs{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:0 auto 18px;max-width:760px}.svTabs{flex-wrap:nowrap!important}.svTabs button{flex:1 1 0;min-width:0;background:#fff;color:var(--m);border:1.5px solid var(--g);box-shadow:none;padding:8px 6px;font-size:14px;line-height:1.3;border-radius:14px}.svTabs button.on{background:var(--m);color:#fff3c4;border-color:var(--m)}.svPane{display:none}.svPane.on{display:block}.subBox{max-width:620px;margin:30px auto 0;text-align:center;background:linear-gradient(135deg,#fff8e6,#fff);border:1.5px solid var(--g)}.subRow{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:10px}.subRow input{flex:1 1 220px;margin:0}.subRow button{flex:0 0 auto}.atabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:14px;scrollbar-width:none}.atabs button{background:#fff;color:var(--m);border:1.5px solid var(--g);box-shadow:none;white-space:nowrap;padding:7px 14px;font-size:15px}.atabs button.on{background:var(--m);color:#fff3c4;border-color:var(--m)}
 .acard{background:#fff;border:1px solid #f0d9a8;border-radius:14px;padding:12px 14px;margin-bottom:12px;position:relative}
 .acard label{margin-top:0;font-size:13px}.acard input,.acard select{padding:8px 10px;font-size:15px;margin-top:2px}
@@ -378,7 +379,7 @@ body{background-color:var(--c);position:relative;z-index:0}
 <body>
 <div id="bgwm" aria-hidden="true"></div>
 <img id="bGop" src="bg.jpg" alt="" hidden>
-<div class="topbar"><span class="skt">॥ శ్రీ దిగ్విజయ రామచంద్ర ప్రసీదతు ॥</span><span><span id="topPh"><a href="tel:+919494886686">📞 9494886686</a></span> &nbsp; <span id="lang"><button type="button" data-l="te" onclick="setLang('te')">తెలుగు</button><button type="button" data-l="en" onclick="setLang('en')">English</button><button type="button" data-l="hi" onclick="setLang('hi')">हिन्दी</button></span></span></div>
+<div class="topbar"><span class="skt">॥ శ్రీ దిగ్విజయ రామచంద్ర ప్రసీదతు ॥</span><span><span id="topPh" hidden></span><span id="lang"><button type="button" data-l="te" onclick="setLang('te')">తెలుగు</button><button type="button" data-l="en" onclick="setLang('en')">English</button><button type="button" data-l="hi" onclick="setLang('hi')">हिन्दी</button></span></span></div>
 
 <header>
   <div class="hd">
@@ -755,7 +756,8 @@ async function api(body){const r=await fetch(SCRIPT_URL,{method:'POST',headers:{
 let svSub='sevaList';
 function svMark(){document.querySelectorAll('.svPane').forEach(p=>p.classList.toggle('on',p.id===svSub));document.querySelectorAll('#svTabs button').forEach(b=>b.classList.toggle('on',b.dataset.p===svSub));document.querySelectorAll('#bnav button').forEach(b=>{if(b.dataset.id==='booking')b.classList.toggle('active',svSub==='booking')})}
 function svGo(p){show(p,true);const t=$('svTabs');if(t)window.scrollTo({top:t.getBoundingClientRect().top+scrollY-70,behavior:'smooth'})}
-function show(id,quiet){if(id==='booking'||id==='status'||id==='sevaList'){svSub=id;id='sevas'}else if(id==='sevas')svSub='sevaList';current=id;document.querySelectorAll('main section').forEach(s=>s.classList.toggle('active',s.id===id));
+function fcSync(id){const fc=document.getElementById('fContact');if(!fc)return;const h=(id==='home');fc.style.display=h?'none':'';const hh=fc.previousElementSibling;if(hh)hh.style.display=h?'none':''}
+function show(id,quiet){fcSync(id==='booking'||id==='status'?'sevas':id);if(id==='booking'||id==='status'||id==='sevaList'){svSub=id;id='sevas'}else if(id==='sevas')svSub='sevaList';current=id;document.querySelectorAll('main section').forEach(s=>s.classList.toggle('active',s.id===id));
   document.querySelectorAll('#nav button,#bnav button').forEach(b=>b.classList.toggle('active',b.dataset.id===id));
   const a=document.querySelector('#nav button.active');if(a)a.scrollIntoView({block:'nearest',inline:'center'});
   if(id==='sevas')svMark();
@@ -974,7 +976,7 @@ async function aChangePw(e){e.preventDefault();const o=$('pwOld').value,n=$('pwN
     ADMIN_PW=n;aTab='events';aMsg=tr('✅ పాస్‌వర్డ్ మారింది. ఇక నుండి కొత్త పాస్‌వర్డ్‌తో లాగిన్ అవ్వండి.','✅ Password changed. Use the new password from now on.');aMsgOk=true;renderAdmin()}
   catch(err){setMsg('❌ '+String(err.message||err),false);const b=$('pwBtn');if(b)b.disabled=false}}
 
-function render(){
+function render(){fcSync(typeof current!=='undefined'?current:'home');
   document.documentElement.lang=LANG;document.querySelectorAll('.skt').forEach(e=>{if(e.dataset.o==null)e.dataset.o=e.innerHTML;e.innerHTML=isHi()?t2d(e.dataset.o):e.dataset.o});
   $('heading').textContent=tr(NAME_TE,NAME_EN,NAME_HI);$('fname').textContent=tr(NAME_TE,NAME_EN,NAME_HI);
   document.querySelectorAll('#lang button').forEach(b=>b.classList.toggle('on',b.dataset.l===LANG));
@@ -997,10 +999,10 @@ function render(){
   const people=MG.map(p=>{const ph=mgPhone(p);return `<div class="card person"><div class="ico">🙏</div><b>${esc(tr(p.te,p.en))}</b><span class="role">${esc(mgRole(tr(p.rte,p.ren)))}</span>${ph?`<a class="mph" href="tel:+91${ph}">📞 ${ph}</a>`:''}</div>`}).join('');
   document.querySelectorAll('.mgmtGrid').forEach(g=>g.innerHTML=people);
   const PH=MG.filter(mgPhone);
-  if(PH.length){$('topPh').innerHTML=PH.map(p=>`<a href="tel:+91${mgPhone(p)}" title="${esc(mgRole(tr(p.rte,p.ren)))}">📞 ${mgPhone(p)}</a>`).join(' &nbsp; ');
+  if(PH.length){
     $('fContact').innerHTML=PH.map(p=>`<p>${esc(mgRole(tr(p.rte,p.ren)))}<br><a href="tel:+91${mgPhone(p)}">📞 ${mgPhone(p)}</a></p>`).join('')}
   const cp=$('contactPeople');if(cp)cp.innerHTML=MG.filter(mgPhone).map(p=>{const ph=mgPhone(p);return `<div class="card"><div class="ico">📞</div><b>${esc(mgRole(tr(p.rte,p.ren)))}</b><p style="margin:6px 0 2px;font-weight:600">${esc(tr(p.te,p.en))}</p><p style="font-size:22px;font-weight:700;color:var(--m2);margin:4px 0 10px">${ph}</p><a class="btn" href="tel:+91${ph}">${tr('📞 కాల్ చేయండి','📞 Call now')}</a> <a class="btn" style="background:#1d7a3a" target="_blank" rel="noopener" href="https://wa.me/91${ph}">💬 WhatsApp</a></div>`}).join('');
-  $('fmgmt').innerHTML=MG.map(p=>{const ph=mgPhone(p);return `<p>${esc(mgRole(tr(p.rte,p.ren)))}: <b>${esc(tr(p.te,p.en))}</b>${ph?` – <a href="tel:+91${ph}">📞 ${ph}</a>`:''}</p>`}).join('');
+  $('fmgmt').innerHTML='';void MG.map(p=>{const ph=mgPhone(p);return `<p>${esc(mgRole(tr(p.rte,p.ren)))}: <b>${esc(tr(p.te,p.en))}</b>${ph?` – <a href="tel:+91${ph}">📞 ${ph}</a>`:''}</p>`}).join('');
   $('photos').innerHTML=CFG.photos.map(p=>{const s=imgSrc(p.url);return s?`<div class="photo"><img src="${esc(s)}" alt="${esc(p.en||p.te)}" loading="lazy" onclick="zoom(this.src)"><b>${esc(tr(p.te,p.en))}</b></div>`:''}).join('');
   const vids=CFG.videos.map(x=>{const v=vid(x.url);return v?`<div class="photo"><div class="vid"><iframe src="${v.e}" loading="lazy" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div><b>${esc(tr(x.te,x.en))}</b><a class="btn" style="margin-top:8px" target="_blank" rel="noopener" href="${v.w}">▶ ${tr('బయట తెరవండి','Open')}</a></div>`:''}).join('');
   $('videos').innerHTML=vids;$('vidTitle').hidden=!vids;
@@ -1082,7 +1084,17 @@ function renderAdmin(){
   if(!ADMIN_PW){box.innerHTML=`<form class="card" style="max-width:460px;margin:auto" onsubmit="aLogin(event)"><div class="fhead">${tr('🔐 అడ్మిన్ లాగిన్','🔐 Admin login')}</div>
     <p class="muted" style="margin:0">${tr('దేవస్థాన నిర్వాహకులకు మాత్రమే.','For temple administrators only.')}</p>
     <label>${tr('పాస్‌వర్డ్','Password')}</label><input type="password" id="aPw" required autocomplete="current-password">
-    <div style="margin-top:14px"><button id="aLoginBtn">${tr('లాగిన్','Login')}</button></div><p id="aMsg" hidden style="font-weight:600"></p></form>`;setMsg(aMsg,aMsgOk);return}
+    <label class="showpw"><input type="checkbox" onchange="$('aPw').type=this.checked?'text':'password'"> 👁️ ${tr('పాస్‌వర్డ్ చూపించు','Show password')}</label>
+    <div style="margin-top:14px"><button id="aLoginBtn">${tr('లాగిన్','Login')}</button></div><p id="aMsg" hidden style="font-weight:600"></p>
+    <p style="margin:14px 0 0;text-align:center"><a href="#" onclick="event.preventDefault();fpOpen=!fpOpen;renderAdmin()" style="color:var(--s);font-weight:700">🔑 ${tr('పాస్‌వర్డ్ మర్చిపోయారా?','Forgot password?')}</a></p></form>
+    ${fpOpen?`<div class="card" style="max-width:460px;margin:16px auto 0"><div class="fhead">🔑 ${tr('కొత్త పాస్‌వర్డ్ పెట్టుకోండి','Set a new password')}</div>
+    <p class="muted" style="margin:0">${tr('దేవస్థానం Google ఖాతా (sripadamatianjanna@gmail.com) కు 6 అంకెల కోడ్ వస్తుంది. ఆ కోడ్‌తో కొత్త పాస్‌వర్డ్ పెట్టుకోవచ్చు.','A 6-digit code is sent to the temple Google account (sripadamatianjanna@gmail.com). Use it to set a new password.')}</p>
+    <div style="margin-top:12px"><button type="button" id="fpSend" onclick="fpSendCode()">📧 ${tr('కోడ్ పంపండి','Send code')}</button></div>
+    <label>${tr('ఈమెయిల్‌లో వచ్చిన కోడ్','Code from email')}</label><input id="fpCode" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="123456">
+    <label>${tr('కొత్త పాస్‌వర్డ్ (కనీసం 6 అక్షరాలు)','New password (min 6 characters)')}</label><input type="password" id="fpN1" autocomplete="new-password">
+    <label>${tr('కొత్త పాస్‌వర్డ్ మళ్ళీ','New password again')}</label><input type="password" id="fpN2" autocomplete="new-password">
+    <label class="showpw"><input type="checkbox" onchange="['fpN1','fpN2'].forEach(i=>$(i).type=this.checked?'text':'password')"> 👁️ ${tr('పాస్‌వర్డ్ చూపించు','Show password')}</label>
+    <div style="margin-top:12px"><button type="button" id="fpBtn" onclick="fpReset()">✅ ${tr('పాస్‌వర్డ్ మార్చండి','Change password')}</button></div><p id="fpMsg" hidden style="font-weight:600"></p></div>`:''}`;setMsg(aMsg,aMsgOk);return}
   const head=statsBox()+`<div class="atabs">${aTabs.map(t=>`<button type="button" class="${aTab===t[0]?'on':''}" onclick="aTab='${t[0]}';renderAdmin()">${t[1]} ${tr(t[2],t[3])}</button>`).join('')}</div>`;
   let body='';
   if(aTab==='sevas'){const n=draft.sevas.length;
@@ -1198,6 +1210,22 @@ function payMsg(x,pay){const amt=inr(String(x.amount).replace(/[^\d.]/g,'')),wha
 function waLink(x,pay){let ph=String(x.phone).replace(/\D/g,'');if(ph.length===10)ph='91'+ph;return 'https://wa.me/'+ph+'?text='+encodeURIComponent(payMsg(x,pay))}
 function smsLink(x,pay){return 'sms:+91'+String(x.phone).replace(/\D/g,'').slice(-10)+'?body='+encodeURIComponent(payMsg(x,pay))}
 function openFromHash(){const m=location.hash.match(/^#r=([^&]+)&p=(\d{4})/);if(!m)return;show('status',true);$('stReq').value=decodeURIComponent(m[1]);$('stP').value=m[2];setTimeout(()=>$('statusForm').requestSubmit(),300)}
+let fpOpen=false;
+function fpSay(t,ok){const m=$('fpMsg');if(!m)return;m.hidden=false;m.textContent=t;m.style.color=ok?'var(--ok)':'#b3261e'}
+async function fpSendCode(){const b=$('fpSend');b.disabled=true;fpSay(tr('⏳ కోడ్ పంపుతోంది…','⏳ Sending code…'),true);
+  try{const j=await api({action:'forgotPw'});
+    if(j.ok)fpSay(tr(`✅ కోడ్ ${j.to} కు పంపాము. 15 నిమిషాల్లో వాడండి (Spam ఫోల్డర్ కూడా చూడండి).`,`✅ Code sent to ${j.to}. Use it within 15 minutes (check Spam too).`),true);
+    else fpSay(j.error==='busy'?tr('❌ గంటలో 3 సార్లు మాత్రమే కోడ్ అడగవచ్చు. కొద్దిసేపటి తర్వాత ప్రయత్నించండి.','❌ Only 3 codes per hour. Try again later.'):tr('❌ కోడ్ పంపలేకపోయాము — కొత్త Apps Script deploy చేయండి.','❌ Could not send the code — deploy the new Apps Script.'),false)}
+  catch(e){fpSay(tr('❌ కనెక్ట్ కాలేదు.','❌ Could not connect.'),false)}b.disabled=false}
+async function fpReset(){const c=$('fpCode').value.trim(),n1=$('fpN1').value,n2=$('fpN2').value;
+  if(!/^\d{6}$/.test(c))return fpSay(tr('❌ ఈమెయిల్‌లో వచ్చిన 6 అంకెల కోడ్ రాయండి.','❌ Enter the 6-digit code from the email.'),false);
+  if(n1.length<6)return fpSay(tr('❌ కనీసం 6 అక్షరాలు ఉండాలి.','❌ At least 6 characters.'),false);
+  if(n1!==n2)return fpSay(tr('❌ రెండు కొత్త పాస్‌వర్డ్‌లు ఒకటిగా లేవు.','❌ The two new passwords do not match.'),false);
+  const b=$('fpBtn');b.disabled=true;fpSay(tr('⏳ మారుస్తోంది…','⏳ Changing…'),true);
+  try{const j=await api({action:'resetPw',code:c,newPassword:n1});
+    if(j.ok){fpOpen=false;renderAdmin();setMsg(tr('✅ పాస్‌వర్డ్ మారింది. కొత్త పాస్‌వర్డ్‌తో లాగిన్ అవ్వండి (Office యాప్‌కు కూడా ఇదే).','✅ Password changed. Log in with the new password (same for the Office app).'),true);return}
+    fpSay(j.error==='badcode'?tr('❌ కోడ్ తప్పు.','❌ Wrong code.'):j.error==='expired'?tr('❌ కోడ్ గడువు ముగిసింది. మళ్ళీ "కోడ్ పంపండి" నొక్కండి.','❌ Code expired. Press "Send code" again.'):tr('❌ మారలేదు.','❌ Not changed.'),false)}
+  catch(e){fpSay(tr('❌ కనెక్ట్ కాలేదు.','❌ Could not connect.'),false)}b.disabled=false}
 async function aLogin(e){e.preventDefault();const pw=$('aPw').value;if(!urlReady()){setMsg(tr('Google Sheet URL లేదు.','Google Sheet URL missing.'),false);return}
   $('aLoginBtn').disabled=true;setMsg(tr('⏳ తనిఖీ చేస్తోంది…','⏳ Checking…'));
   try{const j=await api({action:'login',password:pw});
