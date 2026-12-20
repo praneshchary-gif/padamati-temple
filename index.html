@@ -468,7 +468,7 @@ body{background-color:var(--c);position:relative;z-index:0}
       <label data-te="భక్తుని పేరు *" data-en="Devotee name *"></label><input name="name" required maxlength="80">
       <label data-te="గోత్రం" data-en="Gotram"></label><input name="gotra" maxlength="60">
       <label data-te="ఫోన్ నంబర్ (10 అంకెలు) *" data-en="Phone (10 digits) *"></label><input name="phone" type="tel" inputmode="numeric" pattern="[6-9][0-9]{9}" maxlength="10" required>
-      <label data-te="సేవ *" data-en="Seva *"></label><select name="seva" id="sevaSelect" onchange="feeShow()"></select>
+      <label data-te="సేవ *" data-en="Seva *"></label><select name="seva" id="sevaSelect" onchange="feeShow();bkEka()"></select><div id="bkRule" class="muted" style="font-size:14px;margin-top:4px" hidden></div>
       <label data-te="సేవ తేదీ *" data-en="Seva date *"></label><input name="date" id="sevaDate" type="date" required onchange="bkEka()"><div id="bkEka" class="bkEka" hidden></div>
       <div class="feeline" id="feeLine"></div>
       <div id="payBox"></div>
@@ -911,7 +911,18 @@ function renderPanchang(){const c=$('pgCard');if(!c)return;let r;
   <div><b>${tr('కరణం','Karana')}</b>${L(r.karana)} <em>${tr(r.karanaEnd[0]+' వరకు','till '+r.karanaEnd[1],r.karanaEnd[2]+' तक')}</em></div></div>
   ${r.ekadashi?`<div class="pgEka">🪔 ${pgOff===0?tr('ఈ రోజు','Today is'):tr('ఈ తేదీ','This day is')} ${tr('ఏకాదశి — ఆర్జిత సేవలు నిర్వహించబడవు','Ekadashi — no arjita sevas')}</div>`:''}
   `}
-function bkEka(){const el=$('bkEka'),v=$('sevaDate').value;if(!el)return;if(!v){el.hidden=true;return}
+let RULES=(()=>{try{return store.get('rules')||{}}catch(e){return {}}})();
+function ruleFor(s){if(!s)return null;const k=String(s.en||'').trim().toLowerCase();for(const n in RULES)if(String(n).trim().toLowerCase()===k)return RULES[n];return null}
+const istNowHM=()=>new Date().toLocaleTimeString('en-GB',{timeZone:'Asia/Kolkata',hour:'2-digit',minute:'2-digit',hour12:false});
+const istTodayIso=()=>new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Kolkata'});
+const hm12=t=>{const [h,m]=String(t).split(':').map(Number);return (h%12||12)+':'+String(m).padStart(2,'0')+(h<12?' AM':' PM')};
+function cutoffMsg(s,r){const n=tr(s.te,s.en,hiOf(s.en)||s.en),t=hm12(r.cutoff);return tr(`⛔ ఈ రోజు ${n} సమయం అయిపోయింది. ఆన్‌లైన్‌లో అదే రోజు బుకింగ్ ${t} వరకు మాత్రమే. దయచేసి వేరే తేదీ ఎంచుకోండి, లేదా దేవాలయ కౌంటర్‌లో టికెట్ తీసుకోండి.`,`⛔ Today's ${n} time is over. Same-day online booking is open only till ${t}. Please choose another date, or take a ticket at the temple counter.`,`⛔ आज का ${n} समय समाप्त हो गया है। उसी दिन की ऑनलाइन बुकिंग केवल ${t} तक है। कृपया दूसरी तारीख़ चुनें, या मंदिर काउंटर पर टिकट लें।`)}
+function bkBlocked(){const sel=$('sevaSelect'),v=$('sevaDate').value;if(!sel||!v)return '';const s=CFG.sevas[Number(sel.value)],r=ruleFor(s);
+  if(r&&r.cutoff&&v===istTodayIso()&&istNowHM()>=r.cutoff)return cutoffMsg(s,r);return ''}
+function bkEka(){const el=$('bkEka'),v=$('sevaDate')&&$('sevaDate').value;if(!el)return;const sel=$('sevaSelect'),s=sel?CFG.sevas[Number(sel.value)]:null,r=ruleFor(s),info=$('bkRule');
+  if(info){info.hidden=!(r&&r.cutoff);if(r&&r.cutoff)info.textContent=tr(`ℹ️ అదే రోజు ఆన్‌లైన్ బుకింగ్ ${hm12(r.cutoff)} వరకు మాత్రమే. దేవాలయ కౌంటర్‌లో సమయ పరిమితి లేదు.`,`ℹ️ Same-day online booking only till ${hm12(r.cutoff)}. No time limit at the temple counter.`,`ℹ️ उसी दिन की ऑनलाइन बुकिंग केवल ${hm12(r.cutoff)} तक। मंदिर काउंटर पर कोई समय सीमा नहीं।`)}
+  const blk=bkBlocked();if(blk){el.hidden=false;el.textContent=blk;return}
+  if(!v){el.hidden=true;return}
   try{const [y,m,d]=v.split('-').map(Number),r=PG.day(y,m,d);el.hidden=!r.ekadashi;el.textContent=r.ekadashi?tr('⚠️ ఈ తేదీ ఏకాదశి — ఏకాదశి నాడు ఎలాంటి ఆర్జిత సేవలు నిర్వహించబడవు. దయచేసి వేరే తేదీ ఎంచుకోండి.','⚠️ This date is Ekadashi — no arjita sevas are performed. Please choose another date.'):''}catch(e){el.hidden=true}}
 
 /* ===== Important events ===== */
@@ -1037,13 +1048,16 @@ function toggle(){setLang(LANG==='te'?'en':LANG==='en'?'hi':'te')}
 $('form').onsubmit=async e=>{e.preventDefault();const f=e.target,d=new FormData(f),s=CFG.sevas[Number(d.get('seva'))];
   const msg=$('sendMsg'),btn=$('submitBtn');msg.hidden=false;msg.style.color='var(--mu)';
   if(!s)return;
+  const blk=bkBlocked();if(blk){msg.style.color='#b3261e';msg.textContent=blk;return}
   const utr=String(d.get('utr')||'').replace(/[^0-9A-Za-z]/g,'').toUpperCase();
   const payload={name:d.get('name').trim(),gotra:d.get('gotra').trim(),phone:d.get('phone').trim(),seva:s.en+' / '+s.te,fee:s.fee,date:fmt(d.get('date')),utr};
   if(utr&&utr.length<10){msg.style.color='#b3261e';msg.textContent=tr('❌ UTR నంబర్ సరిగా లేదు (కనీసం 10 అక్షరాలు).','❌ Invalid UTR number (at least 10 characters).');return}
   if(!urlReady()){msg.textContent=tr('ఆన్‌లైన్ బుకింగ్ ఇంకా ప్రారంభించబడలేదు. దయచేసి 9494886686 కు కాల్ చేయండి.','Online booking is not set up yet. Please call 9494886686.');return}
   btn.disabled=true;msg.textContent=tr('⏳ పంపుతోంది… దయచేసి వేచి ఉండండి','⏳ Sending… please wait');
-  try{const j=await api(payload);if(!j.ok)throw new Error(j.error==='duplicate'?tr('ఈ UTR నంబర్ ఇప్పటికే వాడబడింది','This UTR number was already used'):(j.error||'error'));
-    lastBooking={reqNo:j.reqNo,received:j.received,name:payload.name,gotra:payload.gotra,phone:payload.phone,sevaName:payload.seva,fee:s.fee,date:payload.date,status:'Pending',pay:utr?'Verification Pending':'Unpaid',utr};
+  try{const j=await api(payload);
+    if(!j.ok&&(j.error==='cutoff'||j.error==='full'||j.error==='past')){msg.style.color='#b3261e';msg.textContent=j.error==='cutoff'?cutoffMsg(s,{cutoff:j.cutoff}):j.error==='full'?tr(`⛔ ఈ తేదీకి ${s.te} ఆన్‌లైన్ బుకింగ్‌లు నిండిపోయాయి (${j.limit}). దయచేసి వేరే తేదీ ఎంచుకోండి, లేదా దేవాలయ కౌంటర్‌ను సంప్రదించండి.`,`⛔ Online bookings for ${s.en} on this date are full (${j.limit}). Please choose another date or contact the temple counter.`,`⛔ इस तारीख़ के लिए ${hiOf(s.en)||s.en} की ऑनलाइन बुकिंग भर चुकी है (${j.limit})। कृपया दूसरी तारीख़ चुनें या मंदिर काउंटर से संपर्क करें।`):tr('⛔ గడిచిపోయిన తేదీకి బుక్ చేయలేము.','⛔ Cannot book for a past date.','⛔ बीती तारीख़ के लिए बुकिंग नहीं हो सकती।');btn.disabled=false;return}
+    if(!j.ok)throw new Error(j.error==='duplicate'?tr('ఈ UTR నంబర్ ఇప్పటికే వాడబడింది','This UTR number was already used'):(j.error||'error'));
+    lastBooking={reqNo:j.reqNo,received:j.received,name:payload.name,gotra:payload.gotra,phone:payload.phone,sevaName:payload.seva,fee:s.fee,date:payload.date,status:j.status==='Confirmed'?'Confirmed':'Pending',pay:utr?'Verification Pending':'Unpaid',utr};
     store.set('lastReq',{reqNo:j.reqNo,last4:payload.phone.slice(-4)});
     $('receipt').innerHTML=receiptHTML(lastBooking,'receipt');
     msg.style.color='var(--ok)';msg.textContent=tr('✅ మీ బుకింగ్ దేవస్థాన రిజిస్టర్‌లో నమోదైంది. మీ రసీదు క్రింద ఉంది.','✅ Your booking is saved in the temple register. Your receipt is below.');
@@ -1346,7 +1360,7 @@ function donReceiptHTML(o,where){
   <div class="rf">${note}<br>${isHi()?'॥ जय श्रीराम · जय हनुमान ॥':'॥ జై శ్రీరామ్ · జై హనుమాన్ ॥'}</div></div>
   <div class="ractions"><button onclick="printReceipt('${where}')">${tr('🖨️ రసీదు ముద్రించండి / PDF','🖨️ Print receipt / PDF')}</button></div>`}
 
-async function loadConfig(){if(!urlReady())return;try{const j=await (await fetch(SCRIPT_URL+'?action=config')).json();if(j.ok&&j.config){CFG=merge(j.config);store.set('cfg',CFG);if(!ADMIN_PW)render()}}catch(e){}}
+async function loadConfig(){if(!urlReady())return;try{const j=await (await fetch(SCRIPT_URL+'?action=config')).json();if(j.ok&&j.rules){RULES=j.rules;store.set('rules',RULES);bkEka()}if(j.ok&&j.config){CFG=merge(j.config);store.set('cfg',CFG);if(!ADMIN_PW)render()}}catch(e){}}
 function setMinDate(){const t=new Date();$('sevaDate').min=t.getFullYear()+'-'+pad(t.getMonth()+1)+'-'+pad(t.getDate())}
 /* ===== Devotional audio on open ===== */
 const AU=$('bgAudio');let auUserStop=false;AU.volume=0.7;

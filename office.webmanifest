@@ -1,0 +1,17 @@
+{
+  "name": "దేవస్థాన కార్యాలయ నిర్వహణ – శ్రీ పడమటి ఆంజనేయ స్వామి దేవస్థానం",
+  "short_name": "దేవస్థాన కార్యాలయం",
+  "description": "Temple Office – Sri Sri Sri Padamati Anjaneya Swamy Temple, Makthal",
+  "start_url": "/office.html",
+  "scope": "/office.html",
+  "id": "/office.html",
+  "display": "standalone",
+  "background_color": "#7c2015",
+  "theme_color": "#7c2015",
+  "lang": "te",
+  "icons": [
+    {"src": "/office-icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "/office-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "/office-icon-mask-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
