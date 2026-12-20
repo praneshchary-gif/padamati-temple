@@ -99,6 +99,7 @@ th{background:#fff1d6;color:var(--m)}
     <input id="un" autocomplete="username" autocapitalize="none" placeholder="admin">
     <label for="pw" style="text-align:left">పాస్‌వర్డ్</label>
     <input type="password" id="pw" autocomplete="current-password" required>
+    <label style="display:flex;align-items:center;gap:8px;justify-content:flex-start;font-weight:600;margin:6px 0 0;cursor:pointer"><input type="checkbox" style="width:20px;height:20px;margin:0" onchange="document.getElementById('pw').type=this.checked?'text':'password'"> 👁️ పాస్‌వర్డ్ చూపించు</label>
     <div style="margin-top:14px"><button class="btn m" id="loginBtn" style="width:100%">🔐 లాగిన్</button></div>
     <div class="msg" id="loginMsg"></div>
     <p style="margin-top:14px;font-size:12px">Software developer: P. Pranesha Chary, FT</p>
@@ -226,8 +227,8 @@ async function start(j){if(!j){try{j=await api({action:'login'})}catch(e){j={ok:
   $('login').classList.add('hidden');$('app').classList.remove('hidden');await loadCfg();go(TAB)}
 
 /* ---------- navigation ---------- */
-const TABS=[['dash','🏠 డాష్‌బోర్డ్'],['bookings','📋 సేవా బుకింగ్‌లు'],['sankalpa','🙏 సంకల్ప జాబితా'],['counter','🧾 కౌంటర్ ఎంట్రీ','w'],['donations','💰 విరాళాలు'],['ledger','📒 ఆదాయ-వ్యయాలు'],['hundi','🪙 హుండీ'],['bank','🏦 బ్యాంక్'],['tender','🔨 టెండర్ / వేలం'],['staff','👷 ఉద్యోగులు','w'],['reports','📊 రిపోర్టులు'],['settings','⚙️ సెట్టింగ్స్','a']];
-function go(t){const T=TABS.filter(x=>!x[2]||(x[2]==='w'?canWrite():isAdmin()));if(!T.some(x=>x[0]===t))t='dash';TAB=t;$('nav').innerHTML=T.map(([k,l])=>`<button type="button" class="${k===t?'on':''}" onclick="go('${k}')">${l}</button>`).join('');window.scrollTo(0,0);if(t==='tender')TD=null;({dash,bookings,sankalpa,counter,donations,ledger,hundi,bank,tender,staff,reports,settings})[t]()}
+const TABS=[['dash','🏠 డాష్‌బోర్డ్'],['bookings','📋 సేవా బుకింగ్‌లు'],['sankalpa','🙏 సంకల్ప జాబితా'],['counter','🧾 కౌంటర్ ఎంట్రీ','w'],['donations','💰 విరాళాలు'],['ledger','📒 ఆదాయ-వ్యయాలు'],['hundi','🪙 హుండీ'],['bank','🏦 బ్యాంక్'],['tender','🔨 టెండర్ / వేలం'],['staff','👷 ఉద్యోగులు','w'],['audit','🔍 ఆడిట్ రిజిస్టర్లు'],['reports','📊 రిపోర్టులు'],['settings','⚙️ సెట్టింగ్స్','a']];
+function go(t){const T=TABS.filter(x=>!x[2]||(x[2]==='w'?canWrite():isAdmin()));if(!T.some(x=>x[0]===t))t='dash';TAB=t;$('nav').innerHTML=T.map(([k,l])=>`<button type="button" class="${k===t?'on':''}" onclick="go('${k}')">${l}</button>`).join('');window.scrollTo(0,0);if(t==='tender')TD=null;({dash,bookings,sankalpa,counter,donations,ledger,hundi,bank,tender,staff,audit,reports,settings})[t]()}
 function loading(txt){$('main').innerHTML=`<div class="empty">⏳ ${txt||'వివరాలు తెస్తోంది…'}</div>`}
 function fail(err){$('main').innerHTML=`<div class="card warn">❌ ${esc(err.message||err)} <button class="btn sm lt" onclick="go(TAB)">🔄 మళ్ళీ</button></div>`}
 
@@ -728,6 +729,118 @@ function stPrintReg(){const L=STF.filter(x=>x.status!=='Left');
   <p class="meta">🔒 ఆధార్ సంఖ్యలు చివరి 4 అంకెలు మాత్రమే ముద్రించబడ్డాయి.</p>${sigs(['కార్యనిర్వహణాధికారి','వ్యవస్థాపక ధర్మకర్త'])}</div>`)}
 
 if(PW)start();
+
+/* ====================================================================== AUDIT REGISTERS */
+const AREGS=[['rp','📑 జమా-ఖర్చుల ఖాతా'],['cash','💵 నగదు పుస్తకం'],['bankbk','🏦 బ్యాంక్ పుస్తకం'],['rcpt','🧾 రశీదుల రిజిస్టర్'],['vouch','📤 చెల్లింపు ఓచర్లు'],['head','📊 పద్దుల వారీ నెలవారీ'],['hundi','🪙 హుండీ రిజిస్టర్'],['don','🙏 విరాళాల రిజిస్టర్'],['cancel','❌ రద్దైన ఎంట్రీలు'],['serial','🔢 సంఖ్యల వరుస తనిఖీ']];
+let AU={fy:'',from:'',to:'',reg:'rp'},AUX=null;
+const MON_TE=['ఏప్రిల్','మే','జూన్','జూలై','ఆగస్టు','సెప్టెంబర్','అక్టోబర్','నవంబర్','డిసెంబర్','జనవరి','ఫిబ్రవరి','మార్చి'];
+function fyOf(iso){const [y,m]=iso.split('-').map(Number);return m>=4?y:y-1}
+function fySet(y){AU.fy=String(y);AU.from=y+'-04-01';const e=(y+1)+'-03-31',t=isoToday(0);AU.to=e<t?e:t}
+const ymdDmy=k=>k?k.slice(6,8)+'-'+k.slice(4,6)+'-'+k.slice(0,4):'';
+const ymdIso=k=>k.slice(0,4)+'-'+k.slice(4,6)+'-'+k.slice(6,8);
+const isCan=x=>String(x.status||'').startsWith('Cancelled');
+/* one list of every money movement, cancelled ones kept and flagged */
+function auTx(R){const T=[];
+  R.b.filter(x=>x.pay==='Paid').forEach(x=>T.push({k:dmyYmd(x.received),no:x.no,src:'సేవా రశీదు',head:'సేవా రుసుములు',sub:sevaTe(x.seva),party:x.name,mode:isCash(x)?'cash':'bank',dir:'in',amt:num(x.fee),ref:x.utr||'',can:x.status==='Cancelled',note:x.status==='Cancelled'?'సేవ రద్దు (రుసుము తిరిగి ఇవ్వబడిందో సరిచూడండి)':''}));
+  R.d.filter(x=>x.pay==='Paid').forEach(x=>T.push({k:dmyYmd(x.received),no:x.no,src:'విరాళం రశీదు',head:'విరాళాలు',sub:x.purpose||'',party:x.name,mode:isCash(x)?'cash':'bank',dir:'in',amt:num(x.amount),ref:x.utr||'',can:false,note:''}));
+  R.h.forEach(x=>T.push({k:dmyYmd(x.date),no:x.no,src:'హుండీ లెక్కింపు',head:'హుండీ',sub:x.hundi||'',party:x.countedBy||'',mode:'cash',dir:'in',amt:num(x.amount),ref:x.period||'',can:isCan(x),note:isCan(x)?x.status:''}));
+  R.l.forEach(x=>T.push({k:dmyYmd(x.date),no:x.no,src:x.type==='Income'?'ఆదాయ రశీదు':'చెల్లింపు ఓచర్',head:x.head||'—',sub:x.particulars||'',party:x.party||'',mode:x.mode==='Cash'?'cash':'bank',dir:x.type==='Income'?'in':'out',amt:num(x.amount),ref:x.ref||'',can:isCan(x),note:isCan(x)?x.status:''}));
+  R.k.forEach(x=>{const dep=x.type==='Deposit',c=isCan(x),n=isCan(x)?x.status:'';
+    T.push({k:dmyYmd(x.date),no:x.no,src:dep?'బ్యాంక్‌లో జమ':'బ్యాంక్ నుండి విత్‌డ్రా',head:dep?'నగదు బ్యాంక్‌లో జమ (కాంట్రా)':'బ్యాంక్ నుండి నగదు (కాంట్రా)',sub:x.account||'',party:'',mode:'cash',dir:dep?'out':'in',amt:num(x.amount),ref:x.ref||'',can:c,note:n,contra:1});
+    T.push({k:dmyYmd(x.date),no:x.no,src:dep?'బ్యాంక్‌లో జమ':'బ్యాంక్ నుండి విత్‌డ్రా',head:dep?'నగదు బ్యాంక్‌లో జమ (కాంట్రా)':'బ్యాంక్ నుండి నగదు (కాంట్రా)',sub:x.account||'',party:'',mode:'bank',dir:dep?'in':'out',amt:num(x.amount),ref:x.ref||'',can:c,note:n,contra:1,dup:1})});
+  return T.filter(t=>t.k).sort((a,b)=>a.k<b.k?-1:a.k>b.k?1:String(a.no).localeCompare(String(b.no)))}
+async function audit(){if(!AU.fy&&!AU.from)fySet(fyOf(isoToday(0)));
+  $('main').innerHTML=`<h2>🔍 ఆడిట్ రిజిస్టర్లు</h2>${auHead()}<div class="empty">⏳ వివరాలు తెస్తోంది…</div>`;
+  try{await loadSettings();const o=SET.opening||{};const start=o.asOf&&o.asOf<AU.from?o.asOf:AU.from;
+    const f=isoYmd(start),t=isoYmd(AU.to);
+    const [b,d,l,h,k]=await Promise.all([apiOk({action:'allBookings',by:'received',from:f,to:t}),apiOk({action:'allDonations',from:f,to:t}),apiOk({action:'listRows',table:'ledger',from:f,to:t}),apiOk({action:'listRows',table:'hundi',from:f,to:t}),apiOk({action:'listRows',table:'bank',from:f,to:t})]);
+    const all=auTx({b:b.list,d:d.list,l:l.list,h:h.list,k:k.list}),F=isoYmd(AU.from);
+    let oc=null,ob=null,note='';
+    if(o.asOf){const A=isoYmd(o.asOf);oc=num(o.cash);ob=num(o.bank);
+      all.filter(x=>!x.can&&x.k>=A&&x.k<F).forEach(x=>{const s=x.dir==='in'?x.amt:-x.amt;if(x.mode==='cash')oc+=s;else ob+=s});
+      if(A>F)note='గమనిక: ప్రారంభ నిల్వలు '+isoDmy(o.asOf)+' నుండి మాత్రమే నమోదయ్యాయి. అంతకు ముందు లావాదేవీలు ప్రారంభ నిల్వలో చేరలేదు.'}
+    else note='⚠️ Admin "⚙️ సెట్టింగ్స్" లో ప్రారంభ నిల్వలు (నగదు, బ్యాంక్) నమోదు చేయలేదు — ప్రారంభ / ముగింపు నిల్వలు చూపలేము.';
+    AUX={T:all.filter(x=>x.k>=F),raw:{b:b.list.filter(x=>dmyYmd(x.received)>=F),d:d.list.filter(x=>dmyYmd(x.received)>=F),l:l.list.filter(x=>dmyYmd(x.date)>=F),h:h.list.filter(x=>dmyYmd(x.date)>=F),k:k.list.filter(x=>dmyYmd(x.date)>=F)},oc,ob,note};
+    auRender()}catch(err){fail(err)}}
+function auHead(){const cy=fyOf(isoToday(0)),ys=[];for(let y=cy;y>=cy-5;y--)ys.push(y);
+  return `<div class="filters noprint"><div class="row">
+   <div><label>ఆర్థిక సంవత్సరం</label><select onchange="fySet(+this.value);audit()">${ys.map(y=>`<option value="${y}" ${AU.fy==y?'selected':''}>${y}-${String(y+1).slice(2)} (ఏప్రిల్–మార్చి)</option>`).join('')}${AU.fy?'':'<option selected>ఇతర కాలం</option>'}</select></div>
+   <div><label>నుండి</label><input type="date" value="${AU.from}" onchange="AU.from=this.value;AU.fy='';audit()"></div>
+   <div><label>వరకు</label><input type="date" value="${AU.to}" onchange="AU.to=this.value;AU.fy='';audit()"></div></div></div>
+   <div class="seg noprint" style="flex-wrap:wrap">${AREGS.map(r=>`<button type="button" class="${AU.reg===r[0]?'on':''}" onclick="AU.reg='${r[0]}';AUX?auRender():audit()">${r[1]}</button>`).join('')}</div>
+   <div class="acts noprint" style="margin:6px 0 10px"><button class="btn sm m" onclick="printEl('repDoc')">🖨️ ప్రింట్ / PDF</button> <button class="btn sm lt" onclick="auCsv()">⬇️ Excel (CSV)</button> <button class="btn sm lt" onclick="auAll()">📦 అన్ని రిజిస్టర్లు ఒకేసారి ప్రింట్</button></div>`}
+const auPer=()=>isoDmy(AU.from)+' నుండి '+isoDmy(AU.to)+' వరకు'+(AU.fy?' (ఆర్థిక సంవత్సరం '+AU.fy+'-'+String(+AU.fy+1).slice(2)+')':'');
+const auSig=()=>sigs(['గుమాస్తా / అకౌంటెంట్','కార్యనిర్వహణాధికారి (EO)','వ్యవస్థాపక ధర్మకర్త (FT)','ఆడిటర్']);
+const auFoot=()=>`<div class="foot">ముద్రించిన సమయం: ${new Date().toLocaleString('en-IN',{timeZone:'Asia/Kolkata'})} · Software developer: P. Pranesha Chary, FT</div>`;
+const atd=(v,c)=>`<td${c?' class="'+c+'"':''}>${v}</td>`;
+const canTag=x=>x.can?' <span style="color:var(--bad);font-weight:700">[రద్దు]</span>':'';
+function auBody(reg){const T=AUX.T,live=T.filter(x=>!x.can);const S=a=>a.reduce((s,x)=>s+x.amt,0);
+  if(reg==='rp'){const grp=(dir)=>{const o={};live.filter(x=>x.dir===dir&&!x.contra).forEach(x=>{o[x.head]=(o[x.head]||0)+x.amt});return Object.entries(o).sort((a,b)=>b[1]-a[1])};
+    const I=grp('in'),E=grp('out'),ti=I.reduce((s,x)=>s+x[1],0),te=E.reduce((s,x)=>s+x[1],0);
+    const has=AUX.oc!=null,cc=has?AUX.oc+S(live.filter(x=>x.mode==='cash'&&x.dir==='in'))-S(live.filter(x=>x.mode==='cash'&&x.dir==='out')):0,cb=has?AUX.ob+S(live.filter(x=>x.mode==='bank'&&x.dir==='in'))-S(live.filter(x=>x.mode==='bank'&&x.dir==='out')):0;
+    const n=Math.max(I.length,E.length);
+    return `<table><tr><th>జమలు (Receipts)</th><th class="num">₹</th><th>ఖర్చులు (Payments)</th><th class="num">₹</th></tr>
+     ${has?`<tr><td>ప్రారంభ నిల్వ – నగదు</td><td class="num">${inr(AUX.oc)}</td><td></td><td></td></tr><tr><td>ప్రారంభ నిల్వ – బ్యాంక్</td><td class="num">${inr(AUX.ob)}</td><td></td><td></td></tr>`:''}
+     ${Array.from({length:n},(_,i)=>`<tr><td>${I[i]?esc(I[i][0]):''}</td><td class="num">${I[i]?inr(I[i][1]):''}</td><td>${E[i]?esc(E[i][0]):''}</td><td class="num">${E[i]?inr(E[i][1]):''}</td></tr>`).join('')}
+     ${has?`<tr><td></td><td></td><td>ముగింపు నిల్వ – నగదు</td><td class="num">${inr(cc)}</td></tr><tr><td></td><td></td><td>ముగింపు నిల్వ – బ్యాంక్</td><td class="num">${inr(cb)}</td></tr>`:''}
+     <tr class="tot"><td>మొత్తం</td><td class="num">${inr(ti+(has?AUX.oc+AUX.ob:0))}</td><td>మొత్తం</td><td class="num">${inr(te+(has?cc+cb:0))}</td></tr></table>
+     <table style="margin-top:10px"><tr class="tot"><td>ఈ కాలంలో మొత్తం ఆదాయం</td><td class="num">${inr(ti)}</td><td>మొత్తం ఖర్చు</td><td class="num">${inr(te)}</td><td>${ti>=te?'మిగులు':'లోటు'}</td><td class="num">${inr(Math.abs(ti-te))}</td></tr></table>
+     <p class="meta">నగదు బ్యాంక్‌లో జమ / విత్‌డ్రా (కాంట్రా) ఆదాయ-ఖర్చుల్లో లెక్కించబడవు; నిల్వల్లో మాత్రమే ప్రతిఫలిస్తాయి. రద్దైన ఎంట్రీలు లెక్కలో లేవు.</p>`}
+  if(reg==='cash'||reg==='bankbk'){const md=reg==='cash'?'cash':'bank',L=live.filter(x=>x.mode===md);let bal=AUX.oc==null?null:(md==='cash'?AUX.oc:AUX.ob),rows='',day='',di=0,dO=0;
+    const flush=()=>{if(day)rows+=`<tr style="background:#fff7e0"><td colspan="4"><b>${ymdDmy(day)} – రోజు మొత్తం</b></td><td class="num"><b>${inr(di)}</b></td><td class="num"><b>${inr(dO)}</b></td><td class="num"><b>${bal==null?'':inr(bal)}</b></td></tr>`};
+    L.forEach(x=>{if(x.k!==day){flush();day=x.k;di=0;dO=0}if(x.dir==='in')di+=x.amt;else dO+=x.amt;if(bal!=null)bal+=x.dir==='in'?x.amt:-x.amt;
+      rows+=`<tr>${atd(ymdDmy(x.k))}${atd(esc(x.no))}${atd(esc(x.head)+(x.sub?' – '+esc(x.sub):''))}${atd(esc(x.party))}${atd(x.dir==='in'?inr(x.amt):'','num')}${atd(x.dir==='out'?inr(x.amt):'','num')}${atd(bal==null?'':inr(bal),'num')}</tr>`});flush();
+    const ti=S(L.filter(x=>x.dir==='in')),to=S(L.filter(x=>x.dir==='out')),op=AUX.oc==null?null:(md==='cash'?AUX.oc:AUX.ob);
+    return `<table><tr><th>తేదీ</th><th>సంఖ్య</th><th>పద్దు / వివరాలు</th><th>పేరు</th><th class="num">జమ ₹</th><th class="num">ఖర్చు ₹</th><th class="num">నిల్వ ₹</th></tr>
+     ${op!=null?`<tr class="tot"><td colspan="6">ప్రారంభ నిల్వ (${isoDmy(AU.from)})</td><td class="num">${inr(op)}</td></tr>`:''}${rows||'<tr><td colspan="7">ఈ కాలంలో ఎంట్రీలు లేవు</td></tr>'}
+     <tr class="tot"><td colspan="4">మొత్తం</td><td class="num">${inr(ti)}</td><td class="num">${inr(to)}</td><td class="num">${op!=null?inr(op+ti-to):''}</td></tr></table>
+     ${md==='bank'?'<p class="meta">UPI ద్వారా వచ్చిన సేవా రుసుములు, విరాళాలు బ్యాంక్ పుస్తకంలో చేరతాయి. బ్యాంక్ పాస్‌బుక్ / స్టేట్‌మెంట్‌తో సరిచూడండి (Bank reconciliation).</p>':'<p class="meta">ముగింపు నిల్వను చేతిలో ఉన్న నగదుతో రోజూ సరిచూడండి.</p>'}`}
+  if(reg==='rcpt'){const L=T.filter(x=>x.dir==='in'&&!x.contra);
+    return `<table><tr><th>#</th><th>తేదీ</th><th>రశీదు సంఖ్య</th><th>రకం</th><th>పద్దు</th><th>పేరు</th><th>విధానం</th><th>UTR / రిఫ.</th><th class="num">₹</th></tr>
+     ${L.map((x,i)=>`<tr${x.can?' style="color:#999;text-decoration:line-through"':''}>${atd(i+1)}${atd(ymdDmy(x.k))}${atd(esc(x.no)+canTag(x))}${atd(esc(x.src))}${atd(esc(x.head)+(x.sub?' – '+esc(x.sub):''))}${atd(esc(x.party))}${atd(x.mode==='cash'?'నగదు':'బ్యాంక్/UPI')}${atd(esc(x.ref))}${atd(inr(x.amt),'num')}</tr>`).join('')||'<tr><td colspan="9">లేవు</td></tr>'}
+     <tr class="tot"><td colspan="8">మొత్తం (రద్దైనవి కాకుండా) · ${L.filter(x=>!x.can).length} రశీదులు</td><td class="num">${inr(S(L.filter(x=>!x.can)))}</td></tr></table>`}
+  if(reg==='vouch'){const L=T.filter(x=>x.dir==='out'&&!x.contra);
+    return `<table><tr><th>#</th><th>తేదీ</th><th>ఓచర్ సంఖ్య</th><th>పద్దు</th><th>వివరాలు</th><th>ఎవరికి</th><th>విధానం</th><th>బిల్లు / చెక్ నం.</th><th class="num">₹</th></tr>
+     ${L.map((x,i)=>`<tr${x.can?' style="color:#999;text-decoration:line-through"':''}>${atd(i+1)}${atd(ymdDmy(x.k))}${atd(esc(x.no)+canTag(x))}${atd(esc(x.head))}${atd(esc(x.sub))}${atd(esc(x.party))}${atd(x.mode==='cash'?'నగదు':'బ్యాంక్/చెక్')}${atd(esc(x.ref))}${atd(inr(x.amt),'num')}</tr>`).join('')||'<tr><td colspan="9">లేవు</td></tr>'}
+     <tr class="tot"><td colspan="8">మొత్తం (రద్దైనవి కాకుండా) · ${L.filter(x=>!x.can).length} ఓచర్లు</td><td class="num">${inr(S(L.filter(x=>!x.can)))}</td></tr></table>
+     <p class="meta">ప్రతి ఓచర్‌కు బిల్లు / రసీదు జతచేసి, సంతకంతో ఫైల్‌లో ఉంచండి.</p>`}
+  if(reg==='head'){const mi=k=>{const m=+k.slice(4,6);return (m+8)%12};const ms=[];{let y=+AU.from.slice(0,4),m=+AU.from.slice(5,7);const e=AU.to.slice(0,7);for(let i=0;i<24;i++){const s=y+'-'+p2(m);if(s>e)break;ms.push([y,m]);m++;if(m>12){m=1;y++}}}
+    const key=k=>k.slice(0,6),mk=ms.map(([y,m])=>''+y+p2(m));
+    const tab=(dir,title)=>{const H={};live.filter(x=>x.dir===dir&&!x.contra).forEach(x=>{H[x.head]=H[x.head]||{};H[x.head][key(x.k)]=(H[x.head][key(x.k)]||0)+x.amt});
+      const hs=Object.keys(H).sort();const col=k=>hs.reduce((s,h)=>s+(H[h][k]||0),0);
+      return `<h3 style="color:var(--m);margin:12px 0 6px">${title}</h3><div style="overflow-x:auto"><table style="font-size:12px"><tr><th>పద్దు</th>${ms.map(([y,m])=>`<th class="num">${MON_TE[(m+8)%12]} ${String(y).slice(2)}</th>`).join('')}<th class="num">మొత్తం</th></tr>
+       ${hs.map(h=>`<tr><td>${esc(h)}</td>${mk.map(k=>atd(H[h][k]?inr(H[h][k]):'','num')).join('')}${atd('<b>'+inr(mk.reduce((s,k)=>s+(H[h][k]||0),0))+'</b>','num')}</tr>`).join('')||`<tr><td colspan="${ms.length+2}">లేవు</td></tr>`}
+       <tr class="tot"><td>మొత్తం</td>${mk.map(k=>atd(inr(col(k)),'num')).join('')}${atd(inr(mk.reduce((s,k)=>s+col(k),0)),'num')}</tr></table></div>`};
+    return tab('in','📥 ఆదాయ పద్దులు')+tab('out','📤 ఖర్చు పద్దులు')}
+  if(reg==='hundi'){const L=AUX.raw.h;const den=['n500','n200','n100','n50','n20','n10'];
+    return `<div style="overflow-x:auto"><table style="font-size:12px"><tr><th>తేదీ</th><th>సంఖ్య</th><th>హుండీ</th><th>కాలం</th>${[500,200,100,50,20,10].map(d=>`<th class="num">${d}×</th>`).join('')}<th class="num">నాణేలు</th><th class="num">మొత్తం ₹</th><th>లెక్కించినవారు / సాక్షులు</th></tr>
+     ${L.map(x=>`<tr${isCan(x)?' style="color:#999;text-decoration:line-through"':''}>${atd(esc(x.date))}${atd(esc(x.no)+(isCan(x)?' [రద్దు]':''))}${atd(esc(x.hundi))}${atd(esc(x.period))}${den.map(k=>atd(num(x[k])||'','num')).join('')}${atd(num(x.coins)?inr(x.coins):'','num')}${atd(inr(x.amount),'num')}${atd(esc(x.countedBy))}</tr>`).join('')||'<tr><td colspan="13">లేవు</td></tr>'}
+     <tr class="tot"><td colspan="11">మొత్తం (రద్దైనవి కాకుండా)</td><td class="num">${inr(L.filter(x=>!isCan(x)).reduce((s,x)=>s+num(x.amount),0))}</td><td></td></tr></table></div>`}
+  if(reg==='don'){const L=AUX.raw.d.filter(x=>x.pay==='Paid');
+    return `<table><tr><th>#</th><th>తేదీ</th><th>రశీదు</th><th>దాత పేరు</th><th>ఫోన్</th><th>చిరునామా</th><th>ఉద్దేశ్యం</th><th>విధానం</th><th>UTR</th><th class="num">₹</th></tr>
+     ${L.map((x,i)=>`<tr>${atd(i+1)}${atd(esc(String(x.received).slice(0,10)))}${atd(esc(x.no))}${atd(esc(x.name))}${atd(esc(x.phone))}${atd(esc(x.address||''))}${atd(esc(x.purpose))}${atd(isCash(x)?'నగదు':'UPI')}${atd(esc(x.utr||''))}${atd(inr(x.amount),'num')}</tr>`).join('')||'<tr><td colspan="10">లేవు</td></tr>'}
+     <tr class="tot"><td colspan="9">మొత్తం · ${L.length} విరాళాలు</td><td class="num">${inr(L.reduce((s,x)=>s+num(x.amount),0))}</td></tr></table>
+     <p class="meta">"చెల్లించారు" అని ధృవీకరించిన విరాళాలు మాత్రమే.</p>`}
+  if(reg==='cancel'){const L=T.filter(x=>x.can&&!x.dup);
+    return `<table><tr><th>తేదీ</th><th>సంఖ్య</th><th>రకం</th><th>పద్దు</th><th>పేరు</th><th class="num">₹</th><th>రద్దు కారణం / ఎవరు</th></tr>
+     ${L.map(x=>`<tr>${atd(ymdDmy(x.k))}${atd(esc(x.no))}${atd(esc(x.src))}${atd(esc(x.head))}${atd(esc(x.party))}${atd(inr(x.amt),'num')}${atd(esc(x.note))}</tr>`).join('')||'<tr><td colspan="7">ఈ కాలంలో రద్దైన ఎంట్రీలు లేవు ✅</td></tr>'}</table>
+     <p class="meta">సాఫ్ట్‌వేర్‌లో ఏ ఎంట్రీనీ తొలగించలేరు — రద్దు చేస్తే కారణం, చేసినవారి పేరు, తేదీతో ఇక్కడ కనిపిస్తుంది.</p>`}
+  if(reg==='serial'){const G={};[['LED',AUX.raw.l],['HUN',AUX.raw.h],['BNK',AUX.raw.k]].forEach(([p,a])=>a.forEach(x=>{const m=String(x.no).match(/^([A-Z]+)-?(\d+)$/);if(m){G[m[1]]=G[m[1]]||[];G[m[1]].push(+m[2])}}));
+    const name={LED:'ఆదాయ-వ్యయ ఎంట్రీలు (LED)',HUN:'హుండీ లెక్కింపులు (HUN)',BNK:'బ్యాంక్ ఎంట్రీలు (BNK)'};
+    return `<table><tr><th>రిజిస్టర్</th><th class="num">మొదటి సంఖ్య</th><th class="num">చివరి సంఖ్య</th><th class="num">ఎంట్రీలు</th><th>మధ్యలో తప్పిపోయిన సంఖ్యలు</th></tr>
+     ${Object.keys(name).map(p=>{const a=(G[p]||[]).sort((x,y)=>x-y);if(!a.length)return `<tr><td>${name[p]}</td><td colspan="4">ఈ కాలంలో లేవు</td></tr>`;const miss=[];for(let i=a[0];i<=a[a.length-1]&&miss.length<50;i++)if(!a.includes(i))miss.push(i);
+       return `<tr><td>${name[p]}</td><td class="num">${a[0]}</td><td class="num">${a[a.length-1]}</td><td class="num">${a.length}</td><td>${miss.length?'<b style="color:var(--bad)">'+miss.join(', ')+'</b>':'✅ వరుస సరిగా ఉంది'}</td></tr>`}).join('')}</table>
+     <p class="meta">సంఖ్యలు సాఫ్ట్‌వేర్ ఆటోమేటిక్‌గా ఇస్తుంది, రద్దైనవి కూడా రిజిస్టర్‌లో ఉంటాయి — కాబట్టి తప్పిపోయిన సంఖ్యలు ఉండకూడదు. కాలం మొదట్లో / చివర్లో సంఖ్యలు మునుపటి / తర్వాతి కాలానికి చెందినవి కావచ్చు.</p>`}
+  return ''}
+function auDoc(reg){const r=AREGS.find(x=>x[0]===reg);return `<div class="doc" style="max-width:1100px;page-break-after:always">${docHead(r[1].replace(/^\S+\s/,'')+' · '+auPer())}
+  ${AUX.note?`<p class="meta" style="color:#8a5a00">${esc(AUX.note)}</p>`:''}<div style="overflow-x:auto">${auBody(reg)}</div>${auSig()}${auFoot()}</div>`}
+function auRender(){$('main').innerHTML=`<h2>🔍 ఆడిట్ రిజిస్టర్లు</h2>${auHead()}<div id="repDoc">${auDoc(AU.reg)}</div>`}
+function auAll(){printHTML(AREGS.map(r=>auDoc(r[0])).join(''))}
+function auCsv(){const rows=[];document.querySelectorAll('#repDoc table').forEach((t,i)=>{if(i)rows.push([]);t.querySelectorAll('tr').forEach(tr=>rows.push([...tr.children].map(c=>{const v=c.innerText.replace(/₹/g,'').trim();return /^-?[\d,]+(\.\d+)?$/.test(v)?v.replace(/,/g,''):v})))});
+  const r=AREGS.find(x=>x[0]===AU.reg);rows.unshift([],[NAME_TE+' – '+r[1].replace(/^\S+\s/,''),auPer()]);
+  const t='\ufeff'+rows.map(r=>r.map(v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"').join(',')).join('\r\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv'}));a.download='Audit_'+AU.reg+'_'+AU.from+'_'+AU.to+'.csv';a.click()}
+
 </script>
 </body>
 </html>
