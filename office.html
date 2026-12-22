@@ -861,14 +861,16 @@ function rulesCard(){const R=rulesOf(),A=SET.autoConfirm||{on:false,time:'18:00'
    <td><input type="number" min="0" step="1" data-rn="${esc(n)}" data-rk="limit" value="${esc(r.limit||'')}" placeholder="పరిమితి లేదు" style="max-width:140px"></td></tr>`}).join('')}</table></div>
   <div style="margin-top:12px;padding:10px;border:1.5px dashed var(--line);border-radius:12px">
    <label style="display:flex;gap:10px;align-items:center;font-weight:700;cursor:pointer"><input type="checkbox" id="acOn" ${A.on?'checked':''} style="width:22px;height:22px;margin:0"> ✅ ఆన్‌లైన్ బుకింగ్‌లను ఆటోమేటిక్‌గా నిర్ధారించు</label>
-   <div class="row" style="margin-top:6px"><div><label>రేపటి సేవలను ఈ రోజు ఎన్ని గంటలకు నిర్ధారించాలి</label><input type="time" id="acTime" value="${esc(A.time||'18:00')}"></div></div>
-   <p class="meta" style="margin:6px 0 0">టిక్ చేస్తే: ఈ రోజు సేవకు వచ్చే బుకింగ్‌లు వెంటనే, రేపటి సేవ బుకింగ్‌లు ఈ రోజు పై సమయానికి అన్నీ ఒకేసారి "✅ నిర్ధారితం" అవుతాయి (రిమార్క్: ఆటో నిర్ధారణ). UPI చెల్లింపు నిర్ధారణ మాత్రం మీరే చేయాలి. "చెల్లింపు కనబడలేదు" అని గుర్తించినవి నిర్ధారించబడవు.</p></div>
+   <div style="margin-top:8px;display:grid;gap:6px">
+    <label style="display:flex;gap:8px;align-items:center;cursor:pointer"><input type="radio" name="acMode" value="instant" ${A.mode!=='daybefore'?'checked':''} style="width:20px;height:20px;margin:0"> <b>బుక్ చేసిన వెంటనే</b> — ఏ తేదీకి బుక్ చేసినా వెంటనే "✅ నిర్ధారితం" (ఇప్పటికే పెండింగ్‌లో ఉన్న ఈ రోజు నుండి ముందు తేదీల బుకింగ్‌లు కూడా సేవ్ చేయగానే నిర్ధారితమవుతాయి)</label>
+    <label style="display:flex;gap:8px;align-items:center;cursor:pointer"><input type="radio" name="acMode" value="daybefore" ${A.mode==='daybefore'?'checked':''} style="width:20px;height:20px;margin:0"> <b>ముందు రోజు</b> — రేపటి సేవలు ఈ రోజు <input type="time" id="acTime" value="${esc(A.time||'18:00')}" style="max-width:130px;margin:0"> కు ఒకేసారి</label></div>
+   <p class="meta" style="margin:6px 0 0">రిమార్క్‌లో "ఆటో నిర్ధారణ" అని ఉంటుంది. UPI చెల్లింపు నిర్ధారణ మాత్రం మీరే చేయాలి. "చెల్లింపు కనబడలేదు" అని గుర్తించినవి నిర్ధారించబడవు.</p></div>
   <div class="acts"><button class="btn sm m" onclick="saveRules()">💾 సేవ్</button></div><div class="msg" id="rMsg"></div></div>`}
 async function saveRules(){const m=$('rMsg'),R={};
   document.querySelectorAll('#rulesCard [data-rn]').forEach(e=>{const n=e.dataset.rn,k=e.dataset.rk,v=e.value.trim();R[n]=R[n]||{};R[n][k]=k==='limit'?(v?Math.max(0,Math.round(+v)):''):v});
   Object.keys(R).forEach(n=>{if(!R[n].cutoff&&!R[n].limit)delete R[n]});
-  SET.sevaRules=R;SET.autoConfirm={on:$('acOn').checked,time:$('acTime').value||'18:00'};
-  m.className='msg';m.textContent='⏳…';try{await apiOk({action:'saveSettings',settings:SET});m.className='msg ok';m.textContent='✅ సేవ్ అయింది. వెబ్‌సైట్‌లో వెంటనే అమలులోకి వస్తుంది.'}catch(err){m.className='msg bad';m.textContent='❌ '+err.message}}
+  SET.sevaRules=R;SET.autoConfirm={on:$('acOn').checked,mode:(document.querySelector('input[name=acMode]:checked')||{}).value||'instant',time:$('acTime').value||'18:00'};
+  m.className='msg';m.textContent='⏳…';try{const j=await apiOk({action:'saveSettings',settings:SET});m.className='msg ok';m.textContent='✅ సేవ్ అయింది. వెబ్‌సైట్‌లో వెంటనే అమలులోకి వస్తుంది.'+(j.confirmed?' '+j.confirmed+' పెండింగ్ బుకింగ్‌లు ఇప్పుడే నిర్ధారించబడ్డాయి.':'')}catch(err){m.className='msg bad';m.textContent='❌ '+err.message}}
 /* ---------- bulk confirm ---------- */
 async function bulkConfirm(dates,label){if(busy)return;const n=BL.filter(b=>b.status==='Pending'&&b.pay!=='Rejected'&&dates.includes(dmyYmd(b.date))).length;
   if(!confirm(`${label} — ${n} పెండింగ్ బుకింగ్‌లను ఒకేసారి నిర్ధారించాలా?`))return;busy=true;

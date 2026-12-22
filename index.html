@@ -425,15 +425,15 @@ body{background-color:var(--c);position:relative;z-index:0}
   <div class="title" style="margin-top:34px"><h2 data-te="ఆలయ నిర్వహణ" data-en="Temple administration"></h2><div class="orn">❁</div></div>
   <div class="grid mgmtGrid"></div>
   <div class="evWrap" id="evWrap" hidden><div class="title"><h2 data-te="దేవాలయం లో జరిగే ముఖ్యమైన కార్యక్రమాలు" data-en="Important events at the temple"></h2><div class="orn">❁</div></div><div id="evList"></div></div>
-  <div class="band ratham">
+  <div class="band ratham" id="rthBand">
     <img id="bandImg" src="ratham.jpg" alt="Teak chariot design" onclick="zoom(this.src)">
     <div>
-      <span class="role" data-te="🙏 ధర్మ యజ్ఞం" data-en="🙏 Sacred undertaking"></span>
-      <h2 style="color:var(--m);margin:6px 0 4px" data-te="టేకు రథ నిర్మాణ సంకల్పం" data-en="Teak Chariot (Ratham) Construction"></h2>
-      <p style="font-size:18px" data-te="శ్రీ పడమటి ఆంజనేయ స్వామి వారి కోసం టేకు రథం నిర్మించాలని సంకల్పించాం. ధన రూపేణ గానీ, టేకు కర్ర ఇవ్వడం ద్వారా గానీ భక్తులు ఈ యజ్ఞంలో పాల్గొనవచ్చు." data-en="We have resolved to build a teak chariot (ratham) for Sri Padamati Anjaneya Swamy. Devotees can take part in this sacred undertaking by donating money or teak wood."></p>
+      <span class="role" id="rthRole"></span>
+      <h2 style="color:var(--m);margin:6px 0 4px" id="rthT"></h2>
+      <p style="font-size:18px;white-space:pre-line" id="rthD"></p><div id="rthProg" hidden></div>
       <div class="rgrid"><div class="card" style="text-align:center;padding:12px"><div class="ico">💰</div><b data-te="ధన రూపేణ" data-en="Monetary donation"></b></div><div class="card" style="text-align:center;padding:12px"><div class="ico">🪵</div><b data-te="టేకు కర్ర రూపేణ" data-en="Teak wood donation"></b></div></div>
-      <p class="muted" style="font-size:14px;margin:8px 0" data-te="చిత్రం: రథం నమూనా మాత్రమే." data-en="Image: design concept only."></p>
-      <div class="cta"><a class="btn" href="tel:+919494886686" data-te="📞 పాల్గొనడానికి సంప్రదించండి" data-en="📞 Call to participate"></a><button class="btn maroon" onclick="show('donate')" data-te="🙏 విరాళాలు" data-en="🙏 Donations"></button></div>
+      <p class="muted" style="font-size:14px;margin:8px 0" id="rthC"></p>
+      <div class="cta"><a class="btn" id="rthCall" href="tel:+919494886686" data-te="📞 పాల్గొనడానికి సంప్రదించండి" data-en="📞 Call to participate"></a><button class="btn maroon" onclick="show('donate')" data-te="🙏 విరాళాలు" data-en="🙏 Donations"></button></div>
     </div>
   </div>
 
@@ -468,6 +468,7 @@ body{background-color:var(--c);position:relative;z-index:0}
       <label data-te="భక్తుని పేరు *" data-en="Devotee name *"></label><input name="name" required maxlength="80">
       <label data-te="గోత్రం" data-en="Gotram"></label><input name="gotra" maxlength="60">
       <label data-te="ఫోన్ నంబర్ (10 అంకెలు) *" data-en="Phone (10 digits) *"></label><input name="phone" type="tel" inputmode="numeric" pattern="[6-9][0-9]{9}" maxlength="10" required>
+      <label data-te="ఈమెయిల్ (ఐచ్ఛికం — నిర్ధారణ మెయిల్ కోసం)" data-en="Email (optional — for confirmation mail)" data-hi="ईमेल (वैकल्पिक — पुष्टि मेल के लिए)"></label><input name="email" type="email" maxlength="120" autocomplete="email" placeholder="you@gmail.com">
       <label data-te="సేవ *" data-en="Seva *"></label><select name="seva" id="sevaSelect" onchange="feeShow();bkEka()"></select><div id="bkRule" class="muted" style="font-size:14px;margin-top:4px" hidden></div>
       <label data-te="సేవ తేదీ *" data-en="Seva date *"></label><input name="date" id="sevaDate" type="date" required onchange="bkEka()"><div id="bkEka" class="bkEka" hidden></div>
       <div class="feeline" id="feeLine"></div>
@@ -656,6 +657,7 @@ const DEFAULT={
   news:[{te:'టేకు రథ నిర్మాణ యజ్ఞంలో ధన రూపేణ లేదా టేకు కర్ర రూపేణ పాల్గొనండి',en:'Take part in the teak chariot construction with money or teak wood'},{te:'ఆన్‌లైన్ సేవా బుకింగ్ అందుబాటులో ఉంది',en:'Online seva booking is now available'},{te:'బుకింగ్ తర్వాత అభ్యర్థన సంఖ్యతో స్థితి చూడండి',en:'Check your status with the request number after booking'},{te:'రుసుములు దేవస్థాన కార్యాలయంలో నిర్ధారించుకోండి',en:'Please confirm fees at the temple office'},{te:'వివరాలకు: 9494886686',en:'For details: 9494886686'}],
   fests:[{id:'jatara',icon:'🛕',te:'జాతర మహోత్సవం',en:'Jatara Mahotsavam',hi:'जात्रा महोत्सव',dte:'21 డిసెంబర్ 2026 నుండి 1 జనవరి 2027 వరకు',den:'21 December 2026 to 1 January 2027',pics:[]},{id:'jayanti',icon:'🚩',te:'హనుమద్ జయంతి ఉత్సవాలు',en:'Hanumad Jayanti Utsavam',hi:'हनुमद् जयंती उत्सव',dte:'',den:'',pics:[]},{id:'kartika',icon:'🪔',te:'కార్తీక దీపోత్సవం',en:'Kartika Deepotsavam',hi:'कार्तिक दीपोत्सव',dte:'',den:'',pics:[]},{id:'laksha',icon:'🌸',te:'లక్ష పుష్పార్చన',en:'Laksha Pushparchana',hi:'लक्ष पुष्पार्चना',dte:'',den:'',pics:[]}],
   songs:[],events:[],history:[],pay:{upi:'',payee:'',qr:'',qrId:'',pan:'',g80:''},
+  ratham:{show:'1',role_te:'🙏 ధర్మ యజ్ఞం',role_en:'🙏 Sacred undertaking',t_te:'టేకు రథ నిర్మాణ సంకల్పం',t_en:'Teak Chariot (Ratham) Construction',d_te:'శ్రీ పడమటి ఆంజనేయ స్వామి వారి కోసం టేకు రథం నిర్మించాలని సంకల్పించాం. ధన రూపేణ గానీ, టేకు కర్ర ఇవ్వడం ద్వారా గానీ భక్తులు ఈ యజ్ఞంలో పాల్గొనవచ్చు.',d_en:'We have resolved to build a teak chariot (ratham) for Sri Padamati Anjaneya Swamy. Devotees can take part in this sacred undertaking by donating money or teak wood.',c_te:'చిత్రం: రథం నమూనా మాత్రమే.',c_en:'Image: design concept only.',img:'',imgId:'',phone:'9494886686',goal:'',got:''},
   headerLeft:'builtin:deity',headerRight:'builtin:statue',hdr2:true};
 const purposes=[['anna','🍚','అన్నదానం','Annadanam'],['ratham','🛞','టేకు రథ నిర్మాణం','Teak chariot construction'],['dev','🛕','ఆలయ అభివృద్ధి','Temple development'],['deepa','🪔','దీపారాధన','Lamp offerings'],['gen','🙏','సాధారణ విరాళం','General donation']];
 const fests=[['🚩','హనుమాన్ జయంతి','Hanuman Jayanti'],['🛕','రథోత్సవం','Rathotsavam'],['🪔','కార్తీక దీపోత్సవం','Kartika Deepotsavam'],['🌸','లక్ష పుష్పార్చన','Laksha Pushparchana']];
@@ -664,6 +666,7 @@ const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){retu
 function merge(c){const d=clone(DEFAULT);if(!c||typeof c!=='object')return d;
   ['sevas','photos','videos','mgmt','news','history','songs','events'].forEach(k=>{if(Array.isArray(c[k]))d[k]=c[k]});
   if(c.pay&&typeof c.pay==='object')Object.keys(d.pay).forEach(k=>{if(typeof c.pay[k]==='string')d.pay[k]=c.pay[k]});
+  if(c.ratham&&typeof c.ratham==='object')Object.keys(d.ratham).forEach(k=>{if(typeof c.ratham[k]==='string')d.ratham[k]=c.ratham[k]});
   ['headerLeft','headerRight'].forEach(k=>{if(typeof c[k]==='string'&&c[k])d[k]=c[k]});
   if(Array.isArray(c.fests))d.fests=d.fests.map(df=>{const x=c.fests.find(y=>y&&y.id===df.id)||{};return Object.assign({},df,{dte:String(x.dte!=null?x.dte:df.dte),den:String(x.den!=null?x.den:df.den),pics:Array.isArray(x.pics)?x.pics.filter(u=>typeof u==='string'):[],set:!!x.set})});
   if(!c.hdr2){if(d.headerRight==='builtin:gopuram')d.headerRight='builtin:statue';if(!d.photos.some(p=>p&&p.url==='builtin:statue'))d.photos.push({id:'',url:'builtin:statue',te:'శ్రీ ఆంజనేయ స్వామి విగ్రహం',en:'Sri Anjaneya Swamy statue'})}
@@ -931,6 +934,16 @@ function evActive(){return (CFG.events||[]).filter(e=>e&&Date.now()<Number(e.exp
 function renderEvents(){const w=$('evWrap');if(!w)return;const ev=evActive();w.hidden=!ev.length;if(!ev.length){$('evList').innerHTML='';return}
   $('evList').innerHTML=ev.map(e=>{const t=isHi()?(e.hi||hiOf(e.en)||e.en||e.te):en?(e.en||e.te):(e.te||e.en),ph=(e.photos||[]).filter(x=>imgSrc(x.url));
     return `<div class="evCard">${t?`<p>${esc(t)}</p>`:''}${ph.length?`<div class="evPh ${ph.length===1?'one':''}">${ph.map(x=>`<img src="${esc(ph.length===1?imgSrc(x.url):thumb(x.url))}" loading="lazy" alt="" onclick="zoom('${esc(imgSrc(x.url))}')">`).join('')}</div>`:''}<div class="evDate">📅 ${fdt(e.start).slice(0,10)}</div></div>`}).join('')}
+function histToEvent(){const ix=[...document.querySelectorAll('.hsel:checked')].map(c=>+c.value).sort((a,b)=>a-b);
+  if(!ix.length){alert(tr('ముందు ఫోటోలకు ☑️ టిక్ చేయండి.','Tick the photos first.'));return}
+  const ps=ix.map(i=>draft.history[i]),now=Date.now(),te=ps.map(p=>p.te).filter(Boolean).join('\n'),en=ps.map(p=>p.en).filter(Boolean).join('\n');
+  draft.events.unshift({te,en,photos:ps.map(p=>p.id?{url:p.url,id:p.id}:{url:p.url}),days:10,start:now,exp:now+10*864e5});
+  draft.history=draft.history.filter((p,i)=>!ix.includes(i));aTab='events';renderAdmin();markDirty();
+  setTimeout(()=>alert(tr('✅ '+ix.length+' ఫోటోలు "నేటి ముఖ్యమైన విశేషాలు" లోకి తరలించబడ్డాయి (10 రోజులు). రోజులు మార్చుకుని, కింద "సేవ్" నొక్కండి.','✅ '+ix.length+' photos moved to "Today\'s highlights" (10 days). Change the days if needed and press "Save".')),50)}
+async function rthUpload(input){const f=(input.files||[])[0];if(!f)return;setMsg(tr('⏳ అప్‌లోడ్ అవుతోంది…','⏳ Uploading…'));
+  try{const data=await compress(f,1600,0.82);const j=await api({action:'uploadPhoto',password:ADMIN_PW,data,sz:1600});if(!j.ok)throw new Error(j.error);
+    draft.ratham.img=j.url;draft.ratham.imgId=j.id||'';input.value='';renderAdmin();markDirty();setMsg(tr('✅ చిత్రం అప్‌లోడ్ అయింది. "సేవ్" నొక్కండి.','✅ Picture uploaded. Press "Save".'))}
+  catch(err){setMsg('❌ '+String(err&&err.message||err).slice(0,150),false)}}
 function evAdd(){const now=Date.now();draft.events.unshift({te:'',en:'',photos:[],days:10,start:now,exp:now+10*864e5});renderAdmin();markDirty()}
 function evDur(i,n){const e=draft.events[i];e.days=n;e.exp=Number(e.start||Date.now())+n*864e5;if(e.exp<=Date.now()){e.start=Date.now();e.exp=e.start+n*864e5}renderAdmin();markDirty()}
 function evDelPh(i,k){if(!confirmDel())return;const ph=draft.events[i].photos.splice(k,1)[0];if(ph&&ph.id)pendingDel.push(ph.id);renderAdmin();markDirty()}
@@ -987,7 +1000,13 @@ async function aChangePw(e){e.preventDefault();const o=$('pwOld').value,n=$('pwN
     ADMIN_PW=n;aTab='events';aMsg=tr('✅ పాస్‌వర్డ్ మారింది. ఇక నుండి కొత్త పాస్‌వర్డ్‌తో లాగిన్ అవ్వండి.','✅ Password changed. Use the new password from now on.');aMsgOk=true;renderAdmin()}
   catch(err){setMsg('❌ '+String(err.message||err),false);const b=$('pwBtn');if(b)b.disabled=false}}
 
-function render(){fcSync(typeof current!=='undefined'?current:'home');
+function rthRender(){const r=CFG.ratham||{},b=$('rthBand');if(!b)return;b.hidden=r.show==='0';if(r.show==='0')return;
+  const T=(te,en)=>tr(te,en||te,hiOf(en)||undefined);
+  $('rthRole').textContent=T(r.role_te,r.role_en);$('rthT').textContent=T(r.t_te,r.t_en);$('rthD').textContent=T(r.d_te,r.d_en);$('rthC').textContent=T(r.c_te,r.c_en);$('rthC').hidden=!(r.c_te||r.c_en);
+  const im=$('bandImg');if(im){if(!im.dataset.def)im.dataset.def=im.src;const u=r.img&&imgSrc(r.img);im.src=u||im.dataset.def}
+  const ph=String(r.phone||'').replace(/\D/g,'').slice(-10);$('rthCall').href='tel:+91'+(ph||'9494886686');
+  const g=+r.goal||0,c=+r.got||0,pg=$('rthProg');pg.hidden=!g;if(g){const p=Math.min(100,Math.round(c*100/g));pg.innerHTML=`<div style="margin:6px 0 10px"><div style="display:flex;justify-content:space-between;font-weight:700;color:var(--m)"><span>${tr('సేకరించినది','Collected','एकत्रित')}: ₹${c.toLocaleString('en-IN')}</span><span>${tr('లక్ష్యం','Goal','लक्ष्य')}: ₹${g.toLocaleString('en-IN')}</span></div><div style="height:14px;background:#f3e3c3;border-radius:8px;overflow:hidden;margin-top:4px"><div style="height:100%;width:${p}%;background:linear-gradient(90deg,#e08a1e,#7a1010)"></div></div><div style="text-align:center;font-size:14px;color:var(--mu);margin-top:2px">${p}%</div></div>`}}
+function render(){try{rthRender()}catch(e){}fcSync(typeof current!=='undefined'?current:'home');
   document.documentElement.lang=LANG;document.querySelectorAll('.skt').forEach(e=>{if(e.dataset.o==null)e.dataset.o=e.innerHTML;e.innerHTML=isHi()?t2d(e.dataset.o):e.dataset.o});
   $('heading').textContent=tr(NAME_TE,NAME_EN,NAME_HI);$('fname').textContent=tr(NAME_TE,NAME_EN,NAME_HI);
   document.querySelectorAll('#lang button').forEach(b=>b.classList.toggle('on',b.dataset.l===LANG));
@@ -1050,7 +1069,7 @@ $('form').onsubmit=async e=>{e.preventDefault();const f=e.target,d=new FormData(
   if(!s)return;
   const blk=bkBlocked();if(blk){msg.style.color='#b3261e';msg.textContent=blk;return}
   const utr=String(d.get('utr')||'').replace(/[^0-9A-Za-z]/g,'').toUpperCase();
-  const payload={name:d.get('name').trim(),gotra:d.get('gotra').trim(),phone:d.get('phone').trim(),seva:s.en+' / '+s.te,fee:s.fee,date:fmt(d.get('date')),utr};
+  const payload={name:d.get('name').trim(),gotra:d.get('gotra').trim(),phone:d.get('phone').trim(),email:String(d.get('email')||'').trim().slice(0,120),lang:LANG,seva:s.en+' / '+s.te,fee:s.fee,date:fmt(d.get('date')),utr};
   if(utr&&utr.length<10){msg.style.color='#b3261e';msg.textContent=tr('❌ UTR నంబర్ సరిగా లేదు (కనీసం 10 అక్షరాలు).','❌ Invalid UTR number (at least 10 characters).');return}
   if(!urlReady()){msg.textContent=tr('ఆన్‌లైన్ బుకింగ్ ఇంకా ప్రారంభించబడలేదు. దయచేసి 9494886686 కు కాల్ చేయండి.','Online booking is not set up yet. Please call 9494886686.');return}
   btn.disabled=true;msg.textContent=tr('⏳ పంపుతోంది… దయచేసి వేచి ఉండండి','⏳ Sending… please wait');
@@ -1078,7 +1097,7 @@ $('statusForm').onsubmit=async e=>{e.preventDefault();const d=new FormData(e.tar
 
 /* ================= ADMIN ================= */
 let BK=null,BDONE={},PEND=null,PDONE={},ADMIN_PW=null,draft=null,aTab='bookings',pendingDel=[],aMsg='',aMsgOk=true,busy=false;
-const aTabs=[['events','🌟','నేటి ముఖ్యమైన విశేషాలు','Today\'s highlights'],['bookings','📋','బుకింగ్‌లు','Bookings'],['payments','💰','చెల్లింపులు','Payments'],['sevas','🪔','సేవలు & రుసుములు','Sevas & fees'],['photos','🖼️','ఫోటోలు','Photos'],['videos','🎬','వీడియోలు','Videos'],['songs','🎵','స్తోత్రములు, పాటలు','Stotras & Songs'],['history','📖','చరిత్ర చిత్రాలు','History album'],['pay','💳','UPI / చెల్లింపు','UPI / Payment'],['mgmt','👥','నిర్వహణ పేర్లు','Management'],['news','📢','ప్రకటనలు','Announcements'],['fests','🎉','ఉత్సవాలు & కరపత్రాలు','Festivals & pamphlets'],['mail','📧','ఈమెయిల్ అప్‌డేట్స్','Email updates']];
+const aTabs=[['events','🌟','నేటి ముఖ్యమైన విశేషాలు','Today\'s highlights'],['ratham','🛕','టేకు రథం సంకల్పం','Teak chariot'],['bookings','📋','బుకింగ్‌లు','Bookings'],['payments','💰','చెల్లింపులు','Payments'],['sevas','🪔','సేవలు & రుసుములు','Sevas & fees'],['photos','🖼️','ఫోటోలు','Photos'],['videos','🎬','వీడియోలు','Videos'],['songs','🎵','స్తోత్రములు, పాటలు','Stotras & Songs'],['history','📖','చరిత్ర చిత్రాలు','History album'],['pay','💳','UPI / చెల్లింపు','UPI / Payment'],['mgmt','👥','నిర్వహణ పేర్లు','Management'],['news','📢','ప్రకటనలు','Announcements'],['fests','🎉','ఉత్సవాలు & కరపత్రాలు','Festivals & pamphlets'],['mail','📧','ఈమెయిల్ అప్‌డేట్స్','Email updates']];
 function setMsg(t,ok){aMsg=t;aMsgOk=ok!==false;const m=$('aMsg');if(m){m.textContent=t;m.style.color=aMsgOk?'var(--ok)':'#b3261e';m.hidden=!t}}
 function inp(list,i,key,val,attrs){return `<input value="${esc(val)}" ${attrs||''} oninput="ed('${list}',${i},'${key}',this.value)">`}
 function ed(list,i,key,val){draft[list][i][key]=key==='fee'?(Number(val)||0):val;markDirty()}
@@ -1157,9 +1176,24 @@ function renderAdmin(){
       <div>${esc(x.name)} · 📞 ${esc(x.phone)}</div><div class="muted">${esc(x.what)}${x.date?' · '+esc(x.date):''} · ${esc(x.received)}</div><div>UTR: <b class="utr">${esc(x.utr)}</b></div>
       <div class="pbtns">${dn?`<span class="pstat ${dn==='Paid'?'okc':'bad'}">${dn==='Paid'?'✅ Paid':'❌ Rejected'}</span><a class="btn wa" target="_blank" rel="noopener" href="${esc(waLink(x,dn))}">💬 WhatsApp</a><a class="btn ghost2" href="${esc(smsLink(x,dn))}">📱 SMS</a>`:
       `<button type="button" onclick="setPay(${i},'Paid')">✅ Paid</button><button type="button" class="btn ghost2" onclick="setPay(${i},'Rejected')">❌ ${tr('తిరస్కరించు','Reject')}</button>`}</div></div>`}).join(''):`<p class="okc">✅ ${tr('ధృవీకరించవలసిన చెల్లింపులు ఏవీ లేవు.','No payments waiting.')}</p>`)}}
+  if(aTab==='ratham'){const r=draft.ratham,F=(k,lab,ta)=>`<label>${lab}${ta?`<textarea rows="4" oninput="draft.ratham.${k}=this.value;markDirty()">${esc(r[k])}</textarea>`:`<input value="${esc(r[k])}" oninput="draft.ratham.${k}=this.value;markDirty()">`}</label>`;
+    body=`<p class="notice">${tr('హోమ్ పేజీలోని "టేకు రథ నిర్మాణ సంకల్పం" కార్డ్ వివరాలు ఇక్కడ మార్చండి, తర్వాత "సేవ్" నొక్కండి.','Edit the home-page "Teak chariot" card here, then press "Save".')}</p>
+    <div class="acard"><label class="showpw" style="margin:0"><input type="checkbox" ${r.show!=='0'?'checked':''} onchange="draft.ratham.show=this.checked?'1':'0';markDirty()"> 👁️ ${tr('హోమ్ పేజీలో ఈ కార్డ్ చూపించు','Show this card on the home page')}</label></div>
+    <div class="acard">${F('role_te',tr('పై చిన్న శీర్షిక (తెలుగు)','Small label (Telugu)'))}${F('role_en',tr('పై చిన్న శీర్షిక (English)','Small label (English)'))}
+     ${F('t_te',tr('శీర్షిక (తెలుగు)','Heading (Telugu)'))}${F('t_en',tr('శీర్షిక (English)','Heading (English)'))}
+     ${F('d_te',tr('వివరణ (తెలుగు)','Description (Telugu)'),1)}${F('d_en',tr('వివరణ (English)','Description (English)'),1)}</div>
+    <div class="acard"><b>🖼️ ${tr('చిత్రం','Picture')}</b><div style="margin:8px 0"><img src="${esc(r.img?thumb(r.img):($('bandImg')||{}).dataset?.def||'')}" style="max-width:220px;border-radius:10px" alt=""></div>
+     <label>📤 ${tr('కొత్త చిత్రం అప్‌లోడ్ చేయండి','Upload a new picture')}<input type="file" accept="image/*" onchange="rthUpload(this)"></label>
+     ${r.img?`<button type="button" class="btn sm lt" onclick="draft.ratham.img='';draft.ratham.imgId='';renderAdmin();markDirty()">↩️ ${tr('అసలు నమూనా చిత్రమే ఉంచు','Use the original design picture')}</button>`:''}
+     ${F('c_te',tr('చిత్రం కింద వాక్యం (తెలుగు)','Caption (Telugu)'))}${F('c_en',tr('చిత్రం కింద వాక్యం (English)','Caption (English)'))}</div>
+    <div class="acard">${F('phone',tr('"పాల్గొనడానికి సంప్రదించండి" బటన్ ఫోన్ నంబర్','Phone number for the "Call to participate" button'))}
+     <b>📊 ${tr('విరాళాల పురోగతి (ఐచ్ఛికం)','Donation progress (optional)')}</b><div class="agrid">${F('goal',tr('లక్ష్యం ₹','Goal ₹'))}${F('got',tr('ఇప్పటివరకు సేకరించినది ₹','Collected so far ₹'))}</div>
+     <small class="muted">${tr('లక్ష్యం ఖాళీగా ఉంటే పురోగతి పట్టీ కనిపించదు.','If the goal is empty, no progress bar is shown.')}</small></div>`}
   if(aTab==='history'){const n=draft.history.length;
-    body=`<div class="acard upl"><b>${tr('📤 చరిత్ర చిత్రాలు అప్‌లోడ్ — ఒకేసారి చాలా చిత్రాలు ఎంచుకోవచ్చు','📤 Upload history pictures — you can select many at once')}</b><p class="muted" style="margin:4px 0">${tr('పాత పత్రాలు, శాసనాలు చదవగలిగేలా ఎక్కువ quality తో భద్రమవుతాయి. ఇప్పుడు ','Saved in high quality so old documents stay readable. Now ')}<b>${n}</b> ${tr('చిత్రాలు ఉన్నాయి.','pictures.')}</p><input type="file" accept="image/*" multiple onchange="aUpload(this,'history')"></div>`+
-    draft.history.map((p,i)=>`<div class="acard"><div class="agrid ph"><img src="${esc(thumb(p.url))}" alt="" onclick="zoom('${esc(imgSrc(p.url))}')"><div><label>${tr('చిత్రం','Picture')} ${i+1} — ${tr('తెలుగు వివరణ','Telugu description')}${ta('history',i,'te',p.te)}</label><label>${tr('English వివరణ','English description')}${ta('history',i,'en',p.en)}</label></div></div>${aRow('history',i,n)}</div>`).join('')}
+    body=`<p class="notice">⚠️ ${tr('ఈ రోజు / ఇటీవల జరిగిన కార్యక్రమాల ఫోటోలు ఇక్కడ కాదు — వాటిని "🌟 నేటి ముఖ్యమైన విశేషాలు" లో పెట్టండి (అక్కడ ఎన్ని రోజులు చూపాలో ఎంచుకోవచ్చు). ఇక్కడ పాత పత్రాలు, శాసనాలు, ఆలయ చరిత్ర చిత్రాలు మాత్రమే.','Photos of today\'s / recent events do not go here — put them in "🌟 Today\'s highlights" (there you choose how many days to show). This album is only for old documents, inscriptions and history pictures.')}</p>
+    ${n?`<div class="acard" style="background:#fff7e0"><b>🌟 ${tr('పొరపాటున ఇక్కడ పెట్టిన కార్యక్రమ ఫోటోలను తరలించండి','Move event photos put here by mistake')}</b><p class="muted" style="margin:4px 0">${tr('కింద ఫోటోలకు ☑️ టిక్ చేసి ఈ బటన్ నొక్కండి — అవి "నేటి ముఖ్యమైన విశేషాలు" లోకి వెళ్తాయి, తర్వాత "సేవ్" నొక్కండి.','Tick the photos below and press this button — they move to "Today\'s highlights"; then press "Save".')}</p><button type="button" class="btn maroon" onclick="histToEvent()">🌟 ${tr('టిక్ చేసినవి ముఖ్యమైన విశేషాలకు తరలించు','Move ticked photos to highlights')} (<span id="hsN">0</span>)</button></div>`:''}
+    <div class="acard upl"><b>${tr('📤 చరిత్ర చిత్రాలు అప్‌లోడ్ — ఒకేసారి చాలా చిత్రాలు ఎంచుకోవచ్చు','📤 Upload history pictures — you can select many at once')}</b><p class="muted" style="margin:4px 0">${tr('పాత పత్రాలు, శాసనాలు చదవగలిగేలా ఎక్కువ quality తో భద్రమవుతాయి. ఇప్పుడు ','Saved in high quality so old documents stay readable. Now ')}<b>${n}</b> ${tr('చిత్రాలు ఉన్నాయి.','pictures.')}</p><input type="file" accept="image/*" multiple onchange="aUpload(this,'history')"></div>`+
+    draft.history.map((p,i)=>`<div class="acard"><label class="showpw" style="margin:0 0 6px"><input type="checkbox" class="hsel" value="${i}" onchange="$('hsN').textContent=document.querySelectorAll('.hsel:checked').length"> ☑️ ${tr('ముఖ్యమైన విశేషాలకు తరలించడానికి ఎంచుకో','Select to move to highlights')}</label><div class="agrid ph"><img src="${esc(thumb(p.url))}" alt="" onclick="zoom('${esc(imgSrc(p.url))}')"><div><label>${tr('చిత్రం','Picture')} ${i+1} — ${tr('తెలుగు వివరణ','Telugu description')}${ta('history',i,'te',p.te)}</label><label>${tr('English వివరణ','English description')}${ta('history',i,'en',p.en)}</label></div></div>${aRow('history',i,n)}</div>`).join('')}
   if(aTab==='pay'){const p=draft.pay,okU=/^[\w.\-]{2,}@[A-Za-z]{2,}$/.test(p.upi);
     body=`<p class="notice">${tr('దేవస్థానం / ట్రస్ట్ bank account యొక్క UPI ID మాత్రమే పెట్టండి. UPI ID పెడితే, భక్తుడు ఇచ్చే మొత్తంతో కూడిన QR code దానంతట అదే తయారవుతుంది.','Use only the temple / trust bank account UPI ID. With a UPI ID, a QR code with the exact amount is generated automatically.')}</p>
     <div class="acard"><div class="agrid mg">
