@@ -48,8 +48,9 @@ header h1{margin:4px 0 2px;font-size:clamp(22px,3.8vw,42px);line-height:1.35;col
 .ticker{display:flex;align-items:stretch;background:var(--g2);color:var(--m);font-weight:600;font-size:15px;overflow:hidden;border-bottom:1px solid #e4bc5c}
 .tlabel{background:var(--s);color:#fff;padding:7px 14px;white-space:nowrap;z-index:1}
 .marq{flex:1;overflow:hidden;white-space:nowrap;padding:7px 0}
-.marq span{display:inline-block;padding-left:24px;animation:mq 45s linear infinite}
-@keyframes mq{0%{transform:translateX(0)}100%{transform:translateX(-100%)}}
+.marq span{display:inline-block;padding-left:24px;animation:mq 90s linear infinite}
+.marq:hover span,.marq:active span{animation-play-state:paused}
+@keyframes mq{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
 
 /* nav */
 nav{position:sticky;top:0;z-index:5;background:#fffaf0;box-shadow:0 2px 10px rgba(109,17,17,.12);display:flex;gap:2px;overflow-x:auto;justify-content:safe center;padding:6px 8px;scrollbar-width:none}
@@ -671,7 +672,7 @@ function merge(c){const d=clone(DEFAULT);if(!c||typeof c!=='object')return d;
   if(c.pay&&typeof c.pay==='object')Object.keys(d.pay).forEach(k=>{if(typeof c.pay[k]==='string')d.pay[k]=c.pay[k]});
   if(c.ratham&&typeof c.ratham==='object')Object.keys(d.ratham).forEach(k=>{if(typeof c.ratham[k]==='string')d.ratham[k]=c.ratham[k]});
   ['headerLeft','headerRight'].forEach(k=>{if(typeof c[k]==='string'&&c[k])d[k]=c[k]});
-  if(Array.isArray(c.fests))d.fests=d.fests.map(df=>{const x=c.fests.find(y=>y&&y.id===df.id)||{};return Object.assign({},df,{dte:String(x.dte!=null?x.dte:df.dte),den:String(x.den!=null?x.den:df.den),pics:Array.isArray(x.pics)?x.pics.filter(u=>typeof u==='string'):[],set:!!x.set})});
+  if(Array.isArray(c.fests))d.fests=d.fests.map(df=>{const x=c.fests.find(y=>y&&y.id===df.id)||{};return Object.assign({},df,{icon:x.icon?String(x.icon).slice(0,8):df.icon,img:typeof x.img==='string'?x.img:'',imgId:String(x.imgId||''),dte:String(x.dte!=null?x.dte:df.dte),den:String(x.den!=null?x.den:df.den),pics:Array.isArray(x.pics)?x.pics.filter(u=>typeof u==='string'):[],set:!!x.set})}).concat(c.fests.filter(y=>y&&typeof y.id==='string'&&y.id.indexOf('c')===0&&String(y.te||y.en||'').trim()).map(y=>({id:y.id,icon:String(y.icon||'🎉').slice(0,8),img:typeof y.img==='string'?y.img:'',imgId:String(y.imgId||''),te:String(y.te||''),en:String(y.en||''),dsc:String(y.dsc||''),dsce:String(y.dsce||''),dte:String(y.dte||''),den:String(y.den||''),pics:Array.isArray(y.pics)?y.pics.filter(u=>typeof u==='string'):[],set:true})));
   if(!c.hdr2){if(d.headerRight==='builtin:gopuram')d.headerRight='builtin:statue';if(!d.photos.some(p=>p&&p.url==='builtin:statue'))d.photos.push({id:'',url:'builtin:statue',te:'శ్రీ ఆంజనేయ స్వామి విగ్రహం',en:'Sri Anjaneya Swamy statue'})}
   d.hdr2=true;
   d.sevas=d.sevas.filter(s=>s&&s.te).map(s=>({te:String(s.te),en:String(s.en||s.te),fee:Number(s.fee)||0,cat:cats.some(c=>c[0]===s.cat)?s.cat:'nitya',icon:String(s.icon||'🌺').slice(0,4)}));
@@ -817,7 +818,8 @@ const PAMPH=/invitation|pamphlet|ఆహ్వాన|కరపత్ర|బ్ర
 function fePics(f){let p=(f.pics||[]).filter(u=>imgSrc(u));if(!p.length&&f.id==='jatara'&&!f.set)p=(CFG.photos||[]).filter(x=>x&&PAMPH.test((x.te||'')+' '+(x.en||''))).map(x=>x.url).filter(u=>imgSrc(u));return p}
 function feOpen(i){rdMode='fe';mhI=i;const f=CFG.fests[i],d=feDate(f),p=fePics(f);
   $('mhRi').textContent=f.icon;$('mhRn').textContent=tr('ఉత్సవాలు','Festivals');$('mhRt').textContent=tr(f.te,f.en,f.hi);
-  $('mhRb').innerHTML=(d?`<div class="feDate">📅 ${esc(d)}</div>`:`<p class="notice">${tr('ఉత్సవ తేదీలు అధికారిక ప్రకటన తర్వాత చేర్చబడతాయి.','Festival dates will be added after the official announcement.','उत्सव की तिथियाँ आधिकारिक घोषणा के बाद जोड़ी जाएँगी।')}</p>`)+
+  const ds=String(en?(f.dsce||f.dsc||''):(f.dsc||f.dsce||'')).trim();
+  $('mhRb').innerHTML=(f.img&&imgSrc(f.img)?`<img src="${esc(imgSrc(f.img))}" alt="" style="width:100%;max-height:420px;object-fit:contain;border-radius:12px;margin-bottom:10px" onclick="zoom(this.src)">`:'')+(ds?`<p>${esc(ds).replace(/\n/g,'<br>')}</p>`:'')+(d?`<div class="feDate">📅 ${esc(d)}</div>`:`<p class="notice">${tr('ఉత్సవ తేదీలు అధికారిక ప్రకటన తర్వాత చేర్చబడతాయి.','Festival dates will be added after the official announcement.','उत्सव की तिथियाँ आधिकारिक घोषणा के बाद जोड़ी जाएँगी।')}</p>`)+
     (p.length?`<div class="fePics">${p.map(u=>`<img src="${esc(imgSrc(u))}" loading="lazy" alt="" onclick="zoom(this.src)">`).join('')}</div><p class="muted" style="text-align:center;font-size:14px">${tr('చిత్రాన్ని పెద్దగా చూడడానికి దానిపై నొక్కండి.','Tap a picture to enlarge it.','चित्र बड़ा देखने के लिए उस पर दबाएँ।')}</p>`:'');
   $('mhPrev').style.visibility='hidden';$('mhNext').textContent=tr('మూసివేయి ✓','Close ✓');
   const r=$('mhR');r.classList.add('on');r.scrollTop=0;document.body.style.overflow='hidden'}
@@ -1046,7 +1048,7 @@ function render(){try{rthRender()}catch(e){}fcSync(typeof current!=='undefined'?
   $('sevaGroups').innerHTML=cats.filter(c=>c[0]!=='anna').map(c=>{const g=idx.filter(i=>CFG.sevas[i].cat===c[0]);return g.length?`<div class="cat"><span style="font-size:26px">${c[1]}</span><h3>${tr(c[2],c[3])}</h3></div><div class="grid">${g.map(i=>sevaCard(CFG.sevas[i],i)).join('')}</div>`:''}).join('');
   $('annaGrid').innerHTML=idx.filter(i=>CFG.sevas[i].cat==='anna').map(i=>sevaCard(CFG.sevas[i],i)).join('');
   const sel=$('sevaSelect'),v=sel.value;sel.innerHTML=CFG.sevas.map((s,i)=>`<option value="${i}">${esc(tr(s.te,s.en))} — ${inr(s.fee)}</option>`).join('');if(v&&CFG.sevas[v])sel.value=v;feeShow();
-  $('festGrid').innerHTML=CFG.fests.map((f,i)=>{const d=feDate(f),n=fePics(f).length;return `<button type="button" class="card feC" onclick="feOpen(${i})"><div class="ico">${f.icon}</div><b>${esc(tr(f.te,f.en,f.hi))}</b>${d?`<div class="fd">📅 ${esc(d)}</div>`:`<div class="fn">${tr('ఉత్సవ తేదీలు అధికారిక ప్రకటన తర్వాత చేర్చబడతాయి.','Festival dates will be added after the official announcement.','उत्सव की तिथियाँ आधिकारिक घोषणा के बाद जोड़ी जाएँगी।')}</div>`}${n?`<span class="go">📜 ${tr('కరపత్రాలు చూడండి','View pamphlets','पत्रक देखें')} (${n})</span>`:''}</button>`}).join('');
+  $('festGrid').innerHTML=CFG.fests.map((f,i)=>{const d=feDate(f),n=fePics(f).length;return `<button type="button" class="card feC" onclick="feOpen(${i})"><div class="ico">${f.img&&imgSrc(f.img)?`<img src="${esc(imgSrc(f.img))}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%">`:f.icon}</div><b>${esc(tr(f.te,f.en,f.hi))}</b>${d?`<div class="fd">📅 ${esc(d)}</div>`:`<div class="fn">${tr('ఉత్సవ తేదీలు అధికారిక ప్రకటన తర్వాత చేర్చబడతాయి.','Festival dates will be added after the official announcement.','उत्सव की तिथियाँ आधिकारिक घोषणा के बाद जोड़ी जाएँगी।')}</div>`}${n?`<span class="go">📜 ${tr('కరపత్రాలు చూడండి','View pamphlets','पत्रक देखें')} (${n})</span>`:''}</button>`}).join('');
   const MG=mgSorted();
   const people=MG.map(p=>{const ph=mgPhone(p);return `<div class="card person"><div class="ico">🙏</div><b>${esc(tr(p.te,p.en))}</b><span class="role">${esc(mgRole(tr(p.rte,p.ren)))}</span>${ph?`<a class="mph" href="tel:+91${ph}">📞 ${ph}</a>`:''}</div>`}).join('');
   document.querySelectorAll('.mgmtGrid').forEach(g=>g.innerHTML=people);
@@ -1060,7 +1062,9 @@ function render(){try{rthRender()}catch(e){}fcSync(typeof current!=='undefined'?
   $('videos').innerHTML=vids;$('vidTitle').hidden=!vids;
   const sg=CFG.songs.map(x=>{const v=vid(x.url);return v?`<div class="photo"><div class="vid"><iframe src="${v.e}" loading="lazy" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div><b>🎵 ${esc(tr(x.te,x.en))}</b><a class="btn" style="margin-top:8px" target="_blank" rel="noopener" href="${v.w}">▶ ${tr('YouTube లో చూడండి','Open in YouTube')}</a></div>`:''}).join('');
   $('songList').innerHTML=sg;$('songEmpty').hidden=!!sg;
-  const tx=CFG.news.map(t=>'🔸 '+tr(t.te,t.en)).join('     ');$('tick').textContent=tx+'     '+tx;
+  const td=new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Kolkata'}),SP='\u00a0'.repeat(6);const nl=CFG.news.filter(t=>(String(t.te||'').trim()||String(t.en||'').trim())&&(!t.till||t.till>=td));
+  const tx=nl.map(t=>'🔸 '+(tr(t.te||t.en,t.en||t.te))).join(SP);const tk=$('tick');tk.textContent=tx?tx+SP+tx+SP:'';tk.parentNode.parentNode.hidden=!tx;
+  requestAnimationFrame(()=>{const w=tk.scrollWidth/2;if(w>0)tk.style.animationDuration=Math.max(30,w/40)+'s'});
   $('flinks').innerHTML=['sevas','history','donate','contact'].map(id=>{const t=tabs.find(x=>x[0]===id);return `<button onclick="show('${id}')">› ${tr(t[2],t[3])}</button>`}).join('');
   renderAlbum();renderPayBox();renderDon();
   if(lastBooking)$('receipt').innerHTML=receiptHTML(lastBooking,'receipt');
@@ -1130,6 +1134,20 @@ function confirmDel(){return confirm(tr('ఇది తీసేయాలా?','R
 function ta(list,i,key,val){return `<textarea rows="2" oninput="ed('${list}',${i},'${key}',this.value)">${esc(val)}</textarea>`}
 function edp(k,v){draft.pay[k]=String(v).trim();markDirty()}
 function aMove(list,i,d){const a=draft[list],j=i+d;if(j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];renderAdmin();markDirty()}
+function newsAdd(){draft.news.unshift({te:'',en:'',till:''});renderAdmin();markDirty();setTimeout(()=>{const t=document.querySelector('#adminBox .acard textarea');if(t){t.focus();t.scrollIntoView({block:'center'})}},50)}
+const FE_EMO=['🎉','🛕','🚩','🪔','🌸','🌺','🪷','💐','🏹','🙏','🕉️','🔱','🐚','🔔','📿','🥥','🍚','🍯','🌿','🐘','🐄','🐍','👑','🎊','✨','🎆','🥁','🎶','🌕','🌑','☀️','🌙','🚩','🛶','💧','🔥'];
+function feIconPick(f,i){const im=f.img&&imgSrc(f.img);return `<div style="margin-top:8px"><b>${tr('గుర్తు','Icon')}</b> <span class="muted">${tr('— ఒక emoji నొక్కండి, లేదా చిత్రం పెట్టండి','— tap an emoji, or add a picture')}</span>
+  <div style="display:flex;align-items:center;gap:10px;margin:6px 0"><div class="ico" style="margin:0;flex:none">${im?`<img src="${esc(im)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%">`:f.icon}</div>
+  <label class="btn" style="cursor:pointer;margin:0">📷 ${tr(im?'చిత్రం మార్చండి':'చిత్రం పెట్టండి',im?'Change picture':'Add picture')}<input type="file" accept="image/*" hidden onchange="feImg(${i},this)"></label>${im?`<button type="button" class="adel" onclick="feImgDel(${i})">✕ ${tr('చిత్రం తీసేయి','Remove picture')}</button>`:''}</div>
+  <div style="display:flex;flex-wrap:wrap;gap:4px">${[...new Set(FE_EMO)].map(e=>`<button type="button" onclick="feEmo(${i},'${e}')" style="min-width:0;padding:4px 7px;font-size:22px;line-height:1.2;border-radius:10px;${e===f.icon&&!im?'background:var(--g);':'background:#fffdf7;'}border:1.5px solid #e2c48a;box-shadow:none">${e}</button>`).join('')}</div></div>`}
+function feEmo(i,e){const f=draft.fests[i];f.icon=e;if(f.img){if(f.imgId)pendingDel.push(f.imgId);f.img='';f.imgId=''}renderAdmin();markDirty()}
+function feImgDel(i){const f=draft.fests[i];if(f.imgId)pendingDel.push(f.imgId);f.img='';f.imgId='';renderAdmin();markDirty()}
+async function feImg(i,input){const fl=(input.files||[])[0];if(!fl)return;setMsg(tr('⏳ అప్‌లోడ్ అవుతోంది…','⏳ Uploading…'));
+  try{const data=await compress(fl,1200,0.82);const j=await api({action:'uploadPhoto',password:ADMIN_PW,data,sz:1200});if(!j.ok)throw new Error(j.error);
+    const f=draft.fests[i];if(f.imgId)pendingDel.push(f.imgId);f.img=j.url;f.imgId=j.id||'';input.value='';renderAdmin();markDirty();setMsg(tr('✅ చిత్రం అప్‌లోడ్ అయింది. "సేవ్" నొక్కండి.','✅ Picture uploaded. Press "Save".'))}
+  catch(err){setMsg('❌ '+String(err&&err.message||err).slice(0,150),false)}}
+function feAdd(){draft.fests.push({id:'c'+Date.now().toString(36),icon:'🎉',te:'',en:'',dsc:'',dsce:'',dte:'',den:'',pics:[],set:true});renderAdmin();markDirty();setTimeout(()=>{const c=[...document.querySelectorAll('#adminBox .acard')].pop();if(c){c.scrollIntoView({block:'center'});const t=c.querySelectorAll('input')[1];t&&t.focus()}},50)}
+function feDel(i){const f=draft.fests[i];if(!confirm(tr('"'+(f.te||f.en||'')+'" ఉత్సవాన్ని తీసేయాలా?','Delete this festival?')))return;draft.fests.splice(i,1);renderAdmin();markDirty()}
 function aAdd(list){const blank={sevas:{te:'',en:'',fee:0,cat:'nitya',icon:'🌺'},videos:{url:'',te:'',en:''},songs:{url:'',te:'',en:''},mgmt:{te:'',en:'',rte:'',ren:''},news:{te:'',en:''}}[list];draft[list].push(blank);renderAdmin();markDirty()}
 function setHeader(side,i){draft[side]=draft.photos[i].url;renderAdmin();markDirty()}
 function aRow(list,i,n){return `<div class="amove"><button type="button" title="Up" onclick="aMove('${list}',${i},-1)" ${i===0?'disabled':''}>▲</button><button type="button" title="Down" onclick="aMove('${list}',${i},1)" ${i===n-1?'disabled':''}>▼</button><button type="button" class="adel" title="Delete" onclick="aDel('${list}',${i})">🗑️</button></div>`}
@@ -1182,7 +1200,10 @@ function renderAdmin0(){
       <div class="pbtns"><button type="button" onclick="setBk(${i},'Confirmed')">✅ ${tr('నిర్ధారించు','Confirm')}</button><button type="button" class="btn ghost2" onclick="setBk(${i},'Cancelled')">❌ ${tr('రద్దు చేయి','Cancel')}</button></div>`}</div>`}).join(''):`<p class="okc">✅ ${tr('నిర్ధారించవలసిన బుకింగ్‌లు ఏవీ లేవు.','No bookings waiting.')}</p>`)}}
   if(aTab==='fests'){
     body=`<p class="notice">${tr('ప్రతి ఉత్సవానికి తేదీ రాయండి — తేదీ రాసిన తర్వాతే భక్తులకు కనిపిస్తుంది; ఖాళీగా ఉంటే "అధికారిక ప్రకటన తర్వాత చేర్చబడతాయి" అని చూపిస్తుంది. కరపత్రాల కోసం ముందుగా "ఫోటోలు" tab లో అప్‌లోడ్ చేసి, ఇక్కడ వాటిని ✔ ఎంచుకోండి. తర్వాత "సేవ్ చేయండి".','Write the date for each festival — devotees see it only after you enter it; if empty, "will be added after the official announcement" is shown. For pamphlets, first upload them in the "Photos" tab, then tick them here and press "Save".')}</p>`+
-    draft.fests.map((f,i)=>{const sel=f.set?(f.pics||[]):fePics(f);return `<div class="acard"><b style="color:var(--m);font-size:18px">${f.icon} ${esc(tr(f.te,f.en))}</b>
+    `<button type="button" class="btn maroon" style="margin-bottom:12px" onclick="feAdd()">➕ ${tr('కొత్త ఉత్సవం జోడించండి','Add new festival')}</button>`+
+    draft.fests.map((f,i)=>{const sel=f.set?(f.pics||[]):fePics(f),cu=String(f.id).indexOf('c')===0;return `<div class="acard">`+(cu?`<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b style="color:var(--m);font-size:16px">🆕 ${tr('కొత్త ఉత్సవం','New festival')}</b><button type="button" class="adel" style="margin-left:auto" onclick="feDel(${i})">🗑️ ${tr('తీసేయి','Delete')}</button></div>
+      <div class="agrid"><label>${tr('ఉత్సవం పేరు (తెలుగు) *','Festival name (Telugu) *')}${inp('fests',i,'te',f.te,'maxlength="80" placeholder="ఉదా: శ్రీరామ నవమి"')}</label><label>${tr('ఉత్సవం పేరు (English)','Festival name (English)')}${inp('fests',i,'en',f.en,'maxlength="80" placeholder="e.g. Sri Rama Navami"')}</label></div>
+      <label>${tr('వివరణ (తెలుగు, ఐచ్ఛికం)','Description (Telugu, optional)')}${ta('fests',i,'dsc',f.dsc)}</label><label>${tr('వివరణ (English, ఐచ్ఛికం)','Description (English, optional)')}${ta('fests',i,'dsce',f.dsce)}</label>`:`<b style="color:var(--m);font-size:18px">${f.icon} ${esc(tr(f.te,f.en))}</b>`)+feIconPick(f,i)+`
       <div class="agrid"><label>${tr('తేదీ (తెలుగు)','Date (Telugu)')}${inp('fests',i,'dte',f.dte,'maxlength="120" placeholder="ఉదా: 12 ఏప్రిల్ 2027"')}</label><label>${tr('తేదీ (English)','Date (English)')}${inp('fests',i,'den',f.den,'maxlength="120" placeholder="e.g. 12 April 2027"')}</label></div>
       <div style="margin-top:8px"><b>📜 ${tr('కరపత్రాలు','Pamphlets')}</b> <span class="muted">(${sel.length} ${tr('ఎంచుకున్నారు','selected')})</span></div>
       <div class="fpick">${draft.photos.map((p,k)=>{const on=sel.includes(p.url);return `<label class="${on?'on':''}"><img src="${esc(thumb(p.url))}" alt=""><input type="checkbox" ${on?'checked':''} onchange="fePick(${i},${k},this.checked)"></label>`}).join('')}</div></div>`}).join('')}
@@ -1255,8 +1276,13 @@ function renderAdmin0(){
     body=draft.mgmt.map((p,i)=>`<div class="acard"><div class="agrid mg"><label>${tr('పేరు (తెలుగు)','Name (Telugu)')}${inp('mgmt',i,'te',p.te)}</label><label>${tr('పేరు (English)','Name (English)')}${inp('mgmt',i,'en',p.en)}</label><label>${tr('హోదా (తెలుగు)','Role (Telugu)')}${inp('mgmt',i,'rte',p.rte)}</label><label>${tr('హోదా (English)','Role (English)')}${inp('mgmt',i,'ren',p.ren)}</label></div>${aRow('mgmt',i,n)}</div>`).join('')+
     `<button type="button" class="btn maroon" onclick="aAdd('mgmt')">➕ ${tr('కొత్త పేరు','Add person')}</button>`}
   if(aTab==='news'){const n=draft.news.length;
-    body=draft.news.map((t,i)=>`<div class="acard"><div class="agrid mg"><label>${tr('తెలుగు','Telugu')}${inp('news',i,'te',t.te)}</label><label>English${inp('news',i,'en',t.en)}</label></div>${aRow('news',i,n)}</div>`).join('')+
-    `<button type="button" class="btn maroon" onclick="aAdd('news')">➕ ${tr('కొత్త ప్రకటన','Add announcement')}</button>`}
+    const tdy=new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Kolkata'});
+    body=`<p class="muted" style="margin:0 0 10px">${tr('హోమ్ పేజీలో కదిలే ప్రకటనలు ఇవే. కొత్తది జోడించండి, మార్చండి లేదా 🗑️ తో తీసేయండి — తర్వాత కింద <b>💾 సేవ్ చేయండి</b> నొక్కండి. "ఎప్పటి వరకు" తేదీ ఇస్తే ఆ రోజు తర్వాత అది దానంతట అదే కనబడదు.','These are the scrolling announcements on the home page. Add, edit or 🗑️ delete, then press <b>💾 Save</b> below. If you set an "until" date, it hides itself after that day.')}</p>
+    <button type="button" class="btn maroon" style="margin-bottom:12px" onclick="newsAdd()">➕ ${tr('కొత్త ప్రకటన జోడించండి','Add new announcement')}</button>`+
+    draft.news.map((t,i)=>{const old=t.till&&t.till<tdy;return `<div class="acard"${old?' style="opacity:.55"':''}><b>${i+1}.</b>${old?' <span class="muted">⏰ '+tr('గడువు ముగిసింది — కనబడదు','Expired — hidden')+'</span>':''}
+      <label>${tr('ప్రకటన (తెలుగు)','Announcement (Telugu)')}${ta('news',i,'te',t.te)}</label><label>${tr('ఇంగ్లీష్ (ఐచ్ఛికం)','English (optional)')}${ta('news',i,'en',t.en)}</label>
+      <label>${tr('ఎప్పటి వరకు చూపించాలి (ఐచ్ఛికం)','Show until (optional)')}<input type="date" value="${esc(t.till||'')}" onchange="ed('news',${i},'till',this.value)"></label>${aRow('news',i,n)}</div>`}).join('')+
+    (n?'':`<p class="muted">${tr('ప్రకటనలు ఏవీ లేవు — హోమ్ పేజీలో ప్రకటనల పట్టీ కనబడదు.','No announcements — the ticker is hidden.')}</p>`)}
   box.innerHTML=head+`<div class="apanel">${body}</div><div class="savebar"><button type="button" id="aSave" onclick="aSave()">💾 ${tr('సేవ్ చేయండి','Save')}</button><button type="button" class="btn ghost2" onclick="aReset()">↩️ ${tr('రద్దు','Undo')}</button><button type="button" class="btn ghost2" onclick="aLogout()">🚪 ${tr('లాగౌట్','Logout')}</button><button type="button" class="btn ghost2" onclick="aDiag()">🔧 ${tr('పరీక్ష','Test')}</button><button type="button" class="btn ghost2" onclick="aTab='pw';renderAdmin()">🔑 ${tr('పాస్‌వర్డ్ మార్చండి','Change password')}</button><span id="aMsg" hidden></span></div>`;
   setMsg(aMsg,aMsgOk)}
 
@@ -1313,7 +1339,7 @@ async function aDiag(){setMsg(tr('⏳ పరీక్షిస్తోంది
 function aLogout(){ADMIN_PW=null;draft=null;aMsg='';renderAdmin()}
 function aReset(){draft=clone(CFG);pendingDel=[];aMsg='';renderAdmin()}
 async function aSave(){if(busy)return;busy=true;setMsg(tr('⏳ సేవ్ అవుతోంది…','⏳ Saving…'));
-  draft.sevas=draft.sevas.filter(s=>String(s.te).trim());draft.pay.upi=String(draft.pay.upi||'').trim();draft.videos=draft.videos.filter(v=>String(v.url).trim());draft.songs=draft.songs.filter(v=>String(v.url).trim());draft.mgmt=draft.mgmt.filter(p=>String(p.te).trim()||String(p.en).trim());draft.news=draft.news.filter(t=>String(t.te).trim()||String(t.en).trim());draft.events=draft.events.filter(e=>{const keep=(String(e.te||'').trim()||String(e.en||'').trim()||(e.photos||[]).length)&&Date.now()<e.exp+7*864e5;if(!keep)(e.photos||[]).forEach(ph=>ph.id&&pendingDel.push(ph.id));return keep});
+  draft.sevas=draft.sevas.filter(s=>String(s.te).trim());draft.pay.upi=String(draft.pay.upi||'').trim();draft.videos=draft.videos.filter(v=>String(v.url).trim());draft.songs=draft.songs.filter(v=>String(v.url).trim());draft.mgmt=draft.mgmt.filter(p=>String(p.te).trim()||String(p.en).trim());draft.news=draft.news.filter(t=>String(t.te).trim()||String(t.en).trim());draft.fests=draft.fests.filter(f=>String(f.id).indexOf('c')!==0||String(f.te||'').trim()||String(f.en||'').trim());draft.events=draft.events.filter(e=>{const keep=(String(e.te||'').trim()||String(e.en||'').trim()||(e.photos||[]).length)&&Date.now()<e.exp+7*864e5;if(!keep)(e.photos||[]).forEach(ph=>ph.id&&pendingDel.push(ph.id));return keep});
   try{const j=await api({action:'saveConfig',password:ADMIN_PW,config:draft});if(!j.ok)throw new Error(j.error);
     for(const id of pendingDel){try{await api({action:'deletePhoto',password:ADMIN_PW,id})}catch(e){}}pendingDel=[];
     CFG=merge(clone(draft));draft=clone(CFG);store.set('cfg',CFG);aMsg=tr('✅ సేవ్ అయింది. భక్తులందరికీ కొత్త వివరాలు కనిపిస్తాయి.','✅ Saved. All devotees will now see the changes.');aMsgOk=true;render()}
